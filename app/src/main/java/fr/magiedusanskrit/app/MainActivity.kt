@@ -116,6 +116,7 @@ class MainActivity:ComponentActivity(){
     Column(Modifier.fillMaxSize().padding(horizontal=16.dp).verticalScroll(rememberScrollState())){
     when(page){
      0->{
+      Spacer(Modifier.height(18.dp))
       Heading(if(language=="fr")"Explorer le devanāgarī" else "Explore Devanāgarī",if(language=="fr")"Des premiers signes à la lecture." else "From first signs to reading.")
       Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){FilterChip(selected=!consonantTab,onClick={consonantTab=false},label={Text(if(language=="fr")"Voyelles" else "Vowels")});FilterChip(selected=consonantTab,onClick={consonantTab=true},label={Text(if(language=="fr")"Consonnes" else "Consonants")})}
       val letters=if(consonantTab)consonants else vowels
