@@ -14,6 +14,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -70,6 +73,9 @@ class MainActivity:ComponentActivity(){
 @Composable private fun App(onSpeak:(String)->Unit){
  var language by remember{mutableStateOf("fr")}
  var tab by remember{mutableIntStateOf(0)}
+ val pagerState=rememberPagerState(initialPage=0,pageCount={5})
+ val pagerScope=rememberCoroutineScope()
+ LaunchedEffect(pagerState.currentPage){tab=pagerState.currentPage}
  var selected by remember{mutableStateOf(vowels.first())}
  var consonantTab by remember{mutableStateOf(false)}
  var mode by remember{mutableStateOf(Mode.WATERMARK)}
@@ -89,9 +95,11 @@ class MainActivity:ComponentActivity(){
     Row(verticalAlignment=Alignment.CenterVertically){Text("शक्ति",fontSize=28.sp,color=Gold,fontWeight=FontWeight.Bold);Spacer(Modifier.width(10.dp));Column(Modifier.weight(1f)){Text("MAGIE DU SANSKRIT",color=Color.White,fontWeight=FontWeight.Bold,letterSpacing=2.sp);Text("Devanāgarī · apprendre en traçant",color=Color(0xFFE6D9CB),fontSize=11.sp)}}
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End){Text("🇫🇷",Modifier.clickable{language="fr"}.padding(6.dp),color=if(language=="fr")Gold else Color.LightGray);Text("🇬🇧",Modifier.clickable{language="en"}.padding(6.dp),color=if(language=="en")Gold else Color.LightGray)}
    }
-  },bottomBar={NavigationBar(containerColor=Dark){tabs.forEachIndexed{index,label->NavigationBarItem(selected=tab==index,onClick={tab=index},icon={Icon(when(index){0->Icons.Default.AutoStories;1->Icons.Default.Create;2->Icons.Default.Headphones;3->Icons.Default.Style;else->Icons.Default.BarChart},null)},label={Text(label,fontSize=10.sp)},colors=NavigationBarItemDefaults.colors(selectedIconColor=Gold,selectedTextColor=Gold,unselectedIconColor=Color.LightGray,unselectedTextColor=Color.LightGray,indicatorColor=Red))}}}){
-   Column(Modifier.fillMaxSize().padding(it).pointerInput(tab){var total=0f;detectHorizontalDragGestures(onHorizontalDrag={change,drag->total+=drag;change.consume()},onDragEnd={if(kotlin.math.abs(total)>85f){tab=(tab+if(total<0)1 else -1).coerceIn(0,4)};total=0f})}.padding(horizontal=16.dp).verticalScroll(rememberScrollState())){
-    when(tab){
+  },bottomBar={NavigationBar(containerColor=Dark){tabs.forEachIndexed{index,label->NavigationBarItem(selected=tab==index,onClick={tab=index;pagerScope.launch{pagerState.animateScrollToPage(index)}},icon={Icon(when(index){0->Icons.Default.AutoStories;1->Icons.Default.Create;2->Icons.Default.Headphones;3->Icons.Default.Style;else->Icons.Default.BarChart},null)},label={Text(label,fontSize=10.sp)},colors=NavigationBarItemDefaults.colors(selectedIconColor=Gold,selectedTextColor=Gold,unselectedIconColor=Color.LightGray,unselectedTextColor=Color.LightGray,indicatorColor=Red))}}}){
+   HorizontalPager(state=pagerState,modifier=Modifier.fillMaxSize().padding(it),beyondViewportPageCount=1,pageSpacing=0.dp){
+    page->
+    Column(Modifier.fillMaxSize().padding(horizontal=16.dp).verticalScroll(rememberScrollState())){
+    when(page){
      0->{
       Heading(if(language=="fr")"Explorer le devanāgarī" else "Explore Devanāgarī",if(language=="fr")"Des premiers signes à la lecture." else "From first signs to reading.")
       Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){FilterChip(selected=!consonantTab,onClick={consonantTab=false},label={Text(if(language=="fr")"Voyelles" else "Vowels")});FilterChip(selected=consonantTab,onClick={consonantTab=true},label={Text(if(language=="fr")"Consonnes" else "Consonants")})}
@@ -142,6 +150,7 @@ else->{
       Text(if(language=="fr")"La progression et les exercices seront enrichis dans les prochaines versions." else "Progress and exercises will be expanded in future versions.",color=Muted)
      }
     }
+   }
    }
   }
  }
