@@ -8,6 +8,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -73,7 +74,12 @@ class MainActivity:ComponentActivity(){
  var revealed by remember{mutableStateOf(false)}
  val strokes=remember{mutableStateListOf<List<Offset>>()}
  var practiced by remember{mutableIntStateOf(0)}
- val tabs=if(language=="fr")listOf("Découvrir","Écrire","Écouter","Progrès")else listOf("Explore","Write","Listen","Progress")
+ var reviewIndex by remember{mutableIntStateOf(0)}
+ var reviewMode by remember{mutableStateOf("glyph")}
+ var reviewAnswer by remember{mutableStateOf("")}
+ var reviewRevealed by remember{mutableStateOf(false)}
+ val reviewLetter=allLetters[reviewIndex%allLetters.size]
+ val tabs=if(language=="fr")listOf("Découvrir","Écrire","Écouter","Réviser","Progrès")else listOf("Explore","Write","Listen","Review","Progress")
  MaterialTheme(colorScheme=lightColorScheme(primary=Red,secondary=Gold,background=Ivory,surface=Color.White,onSurface=Ink)){
   Scaffold(containerColor=Ivory,topBar={
    Column(Modifier.fillMaxWidth().background(Dark).padding(horizontal=18.dp,vertical=14.dp)){
@@ -81,20 +87,22 @@ class MainActivity:ComponentActivity(){
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End){Text("🇫🇷",Modifier.clickable{language="fr"}.padding(6.dp),color=if(language=="fr")Gold else Color.LightGray);Text("🇬🇧",Modifier.clickable{language="en"}.padding(6.dp),color=if(language=="en")Gold else Color.LightGray)}
    }
   },bottomBar={NavigationBar(containerColor=Dark){tabs.forEachIndexed{index,label->NavigationBarItem(selected=tab==index,onClick={tab=index},icon={Icon(when(index){0->Icons.Default.AutoStories;1->Icons.Default.Create;2->Icons.Default.Headphones;else->Icons.Default.BarChart},null)},label={Text(label,fontSize=10.sp)},colors=NavigationBarItemDefaults.colors(selectedIconColor=Gold,selectedTextColor=Gold,unselectedIconColor=Color.LightGray,unselectedTextColor=Color.LightGray,indicatorColor=Red))}}}){
-   Column(Modifier.fillMaxSize().padding(it).padding(16.dp).verticalScroll(rememberScrollState())){
+   Column(Modifier.fillMaxSize().padding(it).pointerInput(tab){var total=0f;detectHorizontalDragGestures(onHorizontalDrag={change,drag->total+=drag;change.consume()},onDragEnd={if(kotlin.math.abs(total)>85f){tab=(tab+if(total<0)1 else -1).coerceIn(0,4)};total=0f})}.padding(horizontal=16.dp).verticalScroll(rememberScrollState())){
     when(tab){
      0->{
       Heading(if(language=="fr")"Explorer le devanāgarī" else "Explore Devanāgarī",if(language=="fr")"Des premiers signes à la lecture." else "From first signs to reading.")
       Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){FilterChip(selected=!consonantTab,onClick={consonantTab=false},label={Text(if(language=="fr")"Voyelles" else "Vowels")});FilterChip(selected=consonantTab,onClick={consonantTab=true},label={Text(if(language=="fr")"Consonnes" else "Consonants")})}
       val letters=if(consonantTab)consonants else vowels
-      LazyVerticalGrid(columns=GridCells.Fixed(4),modifier=Modifier.fillMaxWidth().height(((letters.size+3)/4*82).dp),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){items(letters){letter->Card(onClick={selected=letter;tab=1},colors=CardDefaults.cardColors(containerColor=if(selected==letter)Red else Color.White)){Column(Modifier.fillMaxWidth().padding(8.dp),horizontalAlignment=Alignment.CenterHorizontally){Text(letter.glyph,fontSize=30.sp,color=if(selected==letter)Color.White else Red);Text(letter.roman,fontSize=12.sp,color=if(selected==letter)Color.White else Muted)}}}}
+      LazyVerticalGrid(columns=GridCells.Fixed(4),modifier=Modifier.fillMaxWidth().height(((letters.size+3)/4*82).dp),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){items(letters){letter->Card(onClick={selected=letter},colors=CardDefaults.cardColors(containerColor=if(selected==letter)Red else Color.White)){Column(Modifier.fillMaxWidth().padding(8.dp),horizontalAlignment=Alignment.CenterHorizontally){Text(letter.glyph,fontSize=30.sp,color=if(selected==letter)Color.White else Red);Text(letter.roman,fontSize=12.sp,color=if(selected==letter)Color.White else Muted)}}}}
+      if(selected in letters){Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End){IconButton(onClick={tab=2}){Icon(Icons.Default.Headphones,contentDescription="Écouter",tint=Red)};IconButton(onClick={tab=1}){Icon(Icons.Default.Create,contentDescription="Écrire",tint=Red)}}}
       InfoCard("À retenir","Les voyelles longues (ā, ī, ū) se distinguent des brèves par leur durée.")
      }
      1->{
       Heading(if(language=="fr")"Atelier d’écriture" else "Writing studio",if(language=="fr")"Trace les caractères avec ton doigt." else "Trace each character with your finger.")
       Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){Mode.values().forEach{m->FilterChip(selected=mode==m,onClick={mode=m;revealed=false},label={Text(if(language=="fr")m.fr else m.en,fontSize=10.sp)})}}
       Text(selected.glyph+"   ·   "+selected.roman,fontSize=34.sp,color=Red,fontWeight=FontWeight.Bold)
-      Canvas(Modifier.fillMaxWidth().height(300.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xFFFFFDF9)).pointerInput(mode,selected){detectDragGestures(onDragStart={point->strokes.add(listOf(point))},onDrag={change,_->change.consume();if(strokes.isNotEmpty())strokes[strokes.lastIndex]=strokes.last()+change.position})}){
+      Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){allLetters.forEach{letter->FilterChip(selected=letter==selected,onClick={selected=letter;strokes.clear();revealed=false},label={Text(letter.glyph+" "+letter.roman,fontSize=12.sp)})}}
+      Canvas(Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xFFFFFDF9)).pointerInput(mode,selected){detectDragGestures(onDragStart={point->strokes.add(listOf(point))},onDrag={change,_->change.consume();if(strokes.isNotEmpty())strokes[strokes.lastIndex]=strokes.last()+change.position})}){
        val paint=android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply{color=android.graphics.Color.argb(55,157,36,53);textAlign=android.graphics.Paint.Align.CENTER;textSize=size.height*.58f;style=if(mode==Mode.DOTTED)android.graphics.Paint.Style.STROKE else android.graphics.Paint.Style.FILL;pathEffect=if(mode==Mode.DOTTED)android.graphics.DashPathEffect(floatArrayOf(5f,7f),0f)else null}
        if(mode!=Mode.FREE&&(mode!=Mode.REVEAL||revealed))drawContext.canvas.nativeCanvas.drawText(selected.glyph,size.width/2,size.height*.68f,paint)
        drawLine(Gold.copy(alpha=.35f),Offset(12f,size.height*.8f),Offset(size.width-12f,size.height*.8f))
@@ -114,7 +122,7 @@ class MainActivity:ComponentActivity(){
      else->{
       Heading(if(language=="fr")"Ton parcours" else "Your progress",if(language=="fr")"Chaque caractère compte." else "Every character counts.")
       InfoCard(if(language=="fr")"Caractères travaillés" else "Characters practised",practiced.toString())
-      InfoCard("Version","0.1 · prototype initial")
+      InfoCard("Version","0.2 · refonte et révision")
       Text(if(language=="fr")"La progression et les exercices seront enrichis dans les prochaines versions." else "Progress and exercises will be expanded in future versions.",color=Muted)
      }
     }
