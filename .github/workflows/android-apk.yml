@@ -17,11 +17,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Verify Shakti portrait source
+        run: |
+          python -m pip install pillow
       - name: Restore Shakti portrait asset
         run: |
           mkdir -p app/src/main/res/drawable-nodpi
           python -c "import base64,pathlib; s=pathlib.Path('tools/shakti_portrait.jpg.b64').read_text(); pathlib.Path('app/src/main/res/drawable-nodpi/shakti_portrait.jpg').write_bytes(base64.b64decode(s + ('=' if len(s) % 4 == 3 else ''), validate=False))"
-          test -s app/src/main/res/drawable-nodpi/shakti_portrait.jpg
+          python -c "from PIL import Image; p='app/src/main/res/drawable-nodpi/shakti_portrait.jpg'; im=Image.open(p); im.verify(); print('Shakti portrait JPEG verified')"
       - run: gradle --no-daemon :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
