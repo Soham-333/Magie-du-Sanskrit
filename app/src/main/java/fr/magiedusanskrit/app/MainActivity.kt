@@ -101,7 +101,7 @@ class MainActivity:ComponentActivity(){
  var reviewDirection by remember{mutableStateOf("write")}
  var reviewRevealed by remember{mutableStateOf(false)}
  val reviewLetter=allLetters[reviewIndex%allLetters.size]
- val tabs=if(language=="fr")listOf("Découvrir","Écrire","Réviser","Progrès","Jai Ma Durga")else listOf("Explore","Write","Review","Progress","Jai Ma Durga")
+ val tabs=if(language=="fr")listOf("Découvrir","Écrire","Réviser","Progrès","J’ai Ma...")else listOf("Explore","Write","Review","Progress","Jai Ma...")
  MaterialTheme(colorScheme=darkColorScheme(primary=Red,secondary=Gold,background=Ivory,surface=Panel,onSurface=Ink)){
   Scaffold(containerColor=Ivory,topBar={
    Box(Modifier.fillMaxWidth().height(190.dp).background(Dark).statusBarsPadding()){
@@ -116,10 +116,11 @@ class MainActivity:ComponentActivity(){
     }
     Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(1.dp).background(Gold))
    }
-  },bottomBar={NavigationBar(containerColor=Dark){tabs.forEachIndexed{index,label->NavigationBarItem(selected=tab==index,onClick={tab=index;pagerScope.launch{pagerState.animateScrollToPage(index)}},icon={Icon(when(index){0->Icons.Default.AutoStories;1->Icons.Default.Create;2->Icons.Default.Style;3->Icons.Default.BarChart;else->Icons.Default.Favorite},null)},label={Text(label,fontSize=10.sp)},colors=NavigationBarItemDefaults.colors(selectedIconColor=Gold,selectedTextColor=Gold,unselectedIconColor=Color.LightGray,unselectedTextColor=Color.LightGray,indicatorColor=Color(0xFF75141A)))}}}){
+  },bottomBar={NavigationBar(containerColor=Dark){tabs.forEachIndexed{index,label->NavigationBarItem(selected=tab==index,onClick={tab=index;pagerScope.launch{pagerState.animateScrollToPage(index)}},icon={if(index==4) TridentMark() else Icon(when(index){0->Icons.Default.AutoStories;1->Icons.Default.Create;2->Icons.Default.Style;3->Icons.Default.BarChart;else->Icons.Default.AutoStories},null)},label={Text(label,fontSize=10.sp)},colors=NavigationBarItemDefaults.colors(selectedIconColor=Gold,selectedTextColor=Gold,unselectedIconColor=Color.LightGray,unselectedTextColor=Color.LightGray,indicatorColor=Color(0xFF75141A)))}}}){
    HorizontalPager(state=pagerState,modifier=Modifier.fillMaxSize().padding(it),beyondViewportPageCount=1,pageSpacing=0.dp){
     page->
     Column(Modifier.fillMaxSize().padding(horizontal=16.dp).verticalScroll(rememberScrollState())){
+    if(page!=0) Spacer(Modifier.height(18.dp))
     when(page){
      0->{
       Spacer(Modifier.height(18.dp))
@@ -143,9 +144,9 @@ class MainActivity:ComponentActivity(){
      1->{
       Heading(if(language=="fr")"Atelier d’écriture" else "Writing studio",if(language=="fr")"Trace les caractères avec ton doigt." else "Trace each character with your finger.")
       Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(5.dp)){Mode.values().forEach{m->FilterChip(selected=mode==m,onClick={mode=m;revealed=false},label={Text(if(language=="fr")m.fr else m.en,fontSize=10.sp)})}}
-      Text(selected.glyph+"   ·   "+selected.roman,fontSize=34.sp,color=Red,fontWeight=FontWeight.Bold)
+      Text(selected.glyph+"   ·   "+selected.roman,fontSize=34.sp,color=Gold,fontWeight=FontWeight.Bold)
       Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){allLetters.forEach{letter->FilterChip(selected=letter==selected,onClick={selected=letter;strokes.clear();revealed=false},label={Text(letter.glyph+" "+letter.roman,fontSize=12.sp)})}}
-      Canvas(Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xFFFFFDF9)).pointerInput(mode,selected){detectDragGestures(onDragStart={point->strokes.add(listOf(point))},onDrag={change,_->change.consume();if(strokes.isNotEmpty())strokes[strokes.lastIndex]=strokes.last()+change.position})}){
+      Canvas(Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xFF24262A)).border(1.dp,GoldSoft,RoundedCornerShape(18.dp)).pointerInput(mode,selected){detectDragGestures(onDragStart={point->strokes.add(listOf(point))},onDrag={change,_->change.consume();if(strokes.isNotEmpty())strokes[strokes.lastIndex]=strokes.last()+change.position})}){
        val paint=android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply{color=android.graphics.Color.argb(55,157,36,53);textAlign=android.graphics.Paint.Align.CENTER;textSize=size.height*.58f;style=if(mode==Mode.DOTTED)android.graphics.Paint.Style.STROKE else android.graphics.Paint.Style.FILL;pathEffect=if(mode==Mode.DOTTED)android.graphics.DashPathEffect(floatArrayOf(5f,7f),0f)else null}
        if(mode!=Mode.FREE&&(mode!=Mode.REVEAL||revealed))drawContext.canvas.nativeCanvas.drawText(selected.glyph,size.width/2,size.height*.68f,paint)
        drawLine(Gold.copy(alpha=.35f),Offset(12f,size.height*.8f),Offset(size.width-12f,size.height*.8f))
@@ -160,11 +161,11 @@ class MainActivity:ComponentActivity(){
       Heading(if(language=="fr")"Réviser à l’aveugle" else "Blind review",if(language=="fr")"Retrouve la lettre sans regarder la solution." else "Recall the letter without seeing the answer.")
       Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){listOf("glyph","roman","sound").forEach{m->FilterChip(selected=reviewMode==m,onClick={reviewMode=m;reviewRevealed=false;reviewAnswer=""},label={Text(when(m){"glyph"->"देवनागरी";"roman"->if(language=="fr")"Écriture latine" else "Latin script";else->if(language=="fr")"Son" else "Sound"})})}}
       Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){FilterChip(selected=reviewDirection=="write",onClick={reviewDirection="write";reviewRevealed=false;reviewAnswer=""},label={Text(if(language=="fr")"Écrire" else "Write")});FilterChip(selected=reviewDirection=="speak",onClick={reviewDirection="speak";reviewRevealed=false;reviewAnswer=""},label={Text(if(language=="fr")"Prononcer" else "Speak")})}
-      Card(Modifier.fillMaxWidth().padding(vertical=10.dp),colors=CardDefaults.cardColors(containerColor=Color.White,contentColor=Color(0xFF211A18))){CompositionLocalProvider(LocalContentColor provides Color(0xFF211A18)){Column(Modifier.fillMaxWidth().padding(20.dp),horizontalAlignment=Alignment.CenterHorizontally){
+      Card(Modifier.fillMaxWidth().padding(vertical=10.dp).border(1.dp,GoldSoft,RoundedCornerShape(16.dp)),shape=RoundedCornerShape(16.dp),colors=CardDefaults.cardColors(containerColor=Color(0xFF24262A),contentColor=Ink)){CompositionLocalProvider(LocalContentColor provides Ink){Column(Modifier.fillMaxWidth().padding(20.dp),horizontalAlignment=Alignment.CenterHorizontally){
        Text(if(reviewMode=="glyph")reviewLetter.glyph else if(reviewMode=="roman")reviewLetter.roman else "♫",fontSize=if(reviewMode=="glyph")72.sp else 42.sp,color=Red)
        if(reviewMode=="sound")Button(onClick={onSpeak(reviewLetter.glyph)}){Icon(Icons.Default.PlayArrow,null);Text(if(language=="fr")"Écouter le son" else "Play sound")}
        if(!reviewRevealed){if(reviewDirection=="write"){
-        OutlinedTextField(value=reviewAnswer,onValueChange={reviewAnswer=it},label={Text(if(language=="fr")"Ta réponse (écriture latine ou devanāgarī)" else "Your answer (Latin script or Devanāgarī)")},modifier=Modifier.fillMaxWidth(),textStyle=MaterialTheme.typography.bodyLarge.copy(color=Color(0xFF211A18)))
+        OutlinedTextField(value=reviewAnswer,onValueChange={reviewAnswer=it},label={Text(if(language=="fr")"Ta réponse (écriture latine ou devanāgarī)" else "Your answer (Latin script or Devanāgarī)")},modifier=Modifier.fillMaxWidth(),textStyle=MaterialTheme.typography.bodyLarge.copy(color=Ink),colors=OutlinedTextFieldDefaults.colors(focusedTextColor=Ink,unfocusedTextColor=Ink,focusedLabelColor=Gold,unfocusedLabelColor=Muted,focusedBorderColor=Gold,unfocusedBorderColor=GoldSoft,cursorColor=Gold,focusedContainerColor=Color(0xFF24262A),unfocusedContainerColor=Color(0xFF24262A)))
         val expected=if(reviewMode=="glyph")reviewLetter.roman else reviewLetter.glyph
         val normalized=reviewAnswer.trim().lowercase()
         val target=expected.trim().lowercase()
@@ -176,20 +177,34 @@ class MainActivity:ComponentActivity(){
        Button(onClick={reviewIndex=(reviewIndex+1..reviewIndex+allLetters.size).random();reviewRevealed=false;reviewAnswer=""},modifier=Modifier.fillMaxWidth()){Text(if(language=="fr")"Fiche suivante (aléatoire)" else "Next random card")}
       }}}
      }
-3->{
-      Heading(if(language=="fr")"Ton parcours" else "Your progress",if(language=="fr")"Chaque caractère compte." else "Every character counts.")
+     3->{
+      Box(Modifier.fillMaxWidth().height(225.dp).clip(RoundedCornerShape(18.dp))){
+       Image(painterResource(id=R.drawable.babaji_meditation),contentDescription="Bābājī en méditation dans l’Himalaya",contentScale=ContentScale.Crop,modifier=Modifier.fillMaxSize())
+       Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.Transparent,0.48f to Color.Transparent,1f to Dark.copy(alpha=.78f))))
+       Column(Modifier.align(Alignment.BottomStart).padding(16.dp)){
+        Text(if(language=="fr")"Ton parcours" else "Your progress",fontSize=25.sp,fontWeight=FontWeight.Bold,color=Gold)
+        Text(if(language=="fr")"Chaque caractère compte." else "Every character counts.",fontSize=13.sp,color=Ink)
+       }
+      }
       InfoCard(if(language=="fr")"Caractères travaillés" else "Characters practised",practiced.toString())
-      InfoCard("Version","0.2 · refonte et révision")
+      InfoCard("Version","0.6 · interface harmonisée")
       Text(if(language=="fr")"La progression et les exercices seront enrichis dans les prochaines versions." else "Progress and exercises will be expanded in future versions.",color=Muted)
      }
      4->{
       if(selectedStotra<0){
-       Heading("Jai Ma Durga",if(language=="fr")"Textes traditionnels de la Durgā Saptashatī." else "Traditional texts from the Durgā Saptashatī.")
+       Box(Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(18.dp))){
+        Image(painterResource(id=R.drawable.durga_tiger),contentDescription="Mā Durgā avec son tigre",contentScale=ContentScale.Crop,modifier=Modifier.fillMaxSize())
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.Transparent,0.5f to Color.Transparent,1f to Dark.copy(alpha=.78f))))
+        Column(Modifier.align(Alignment.BottomStart).padding(16.dp)){
+         Text("J’ai Ma...",fontSize=27.sp,fontWeight=FontWeight.Bold,color=Gold)
+         Text(if(language=="fr")"Textes traditionnels de la Durgā Saptashatī." else "Traditional texts from the Durgā Saptashatī.",fontSize=13.sp,color=Ink)
+        }
+       }
        val names=listOf("Durgā Saptaślokī","Siddha Kunjikā Stotram","Devī Kavacham","Kīlaka Stotram","Argalā Stotram")
        names.forEachIndexed{index,name->
         Card(Modifier.fillMaxWidth().padding(vertical=6.dp).clickable{selectedStotra=index},shape=RoundedCornerShape(14.dp),colors=CardDefaults.cardColors(containerColor=Panel)){
          Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically){
-          Text("ॐ",color=Gold,fontSize=24.sp,modifier=Modifier.padding(end=14.dp))
+          TridentMark(Modifier.padding(end=14.dp),size=28.dp)
           Column(Modifier.weight(1f)){Text(name,color=Ink,fontSize=16.sp,fontWeight=FontWeight.SemiBold);Text(if(language=="fr")"Lire le texte sanskrit" else "Read Sanskrit text",color=Muted,fontSize=12.sp)}
           Icon(Icons.Default.ChevronRight,null,tint=Gold)
          }
@@ -244,6 +259,20 @@ class MainActivity:ComponentActivity(){
    }
    }
   }
+ }
+}
+@Composable private fun TridentMark(modifier:Modifier=Modifier,size:androidx.compose.ui.unit.Dp=24.dp){
+ Canvas(modifier.size(size)){
+  val w=this.size.width
+  val h=this.size.height
+  val p=Path().apply{
+   moveTo(w*.5f,h*.94f); lineTo(w*.5f,h*.42f)
+   moveTo(w*.5f,h*.48f); cubicTo(w*.25f,h*.48f,w*.16f,h*.31f,w*.16f,h*.12f)
+   moveTo(w*.5f,h*.48f); cubicTo(w*.75f,h*.48f,w*.84f,h*.31f,w*.84f,h*.12f)
+   moveTo(w*.5f,h*.42f); lineTo(w*.5f,h*.09f)
+  }
+  drawPath(p,Gold,style=Stroke(width=2.6.dp.toPx(),cap=androidx.compose.ui.graphics.StrokeCap.Round,join=androidx.compose.ui.graphics.StrokeJoin.Round))
+  drawLine(Gold,Offset(w*.36f,h*.95f),Offset(w*.64f,h*.95f),strokeWidth=2.dp.toPx())
  }
 }
 @Composable private fun StotraVerse(devanagari:String,iast:String){
