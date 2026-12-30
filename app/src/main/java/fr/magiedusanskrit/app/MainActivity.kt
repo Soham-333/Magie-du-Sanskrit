@@ -5,6 +5,10 @@ import android.speech.tts.TextToSpeech
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.clickable
@@ -19,6 +23,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -40,12 +45,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.Locale
 
-private val Red=Color(0xFF9D2435)
-private val Dark=Color(0xFF28151B)
-private val Gold=Color(0xFFC49A52)
-private val Ivory=Color(0xFFF7F0E7)
-private val Ink=Color(0xFF211A1C)
-private val Muted=Color(0xFF786D68)
+private val Red=Color(0xFFB91F24)
+private val Dark=Color(0xFF090B0E)
+private val Gold=Color(0xFFD4A653)
+private val Ivory=Color(0xFF090B0E)
+private val Ink=Color(0xFFF0DDBB)
+private val Muted=Color(0xFFB4A58C)
+private val Panel=Color(0xFF17191D)
+private val GoldSoft=Color(0xFF9B773E)
 private data class Letter(val glyph:String,val roman:String,val group:String)
 private val vowels=listOf("अ" to "a","आ" to "ā","इ" to "i","ई" to "ī","उ" to "u","ऊ" to "ū","ऋ" to "ṛ","ॠ" to "ṝ","ऌ" to "ḷ","ए" to "e","ऐ" to "ai","ओ" to "o","औ" to "au","अं" to "aṃ","अः" to "aḥ").map{Letter(it.first,it.second,"Voyelles")}
 private val consonants=listOf(
@@ -89,13 +96,21 @@ class MainActivity:ComponentActivity(){
  var reviewRevealed by remember{mutableStateOf(false)}
  val reviewLetter=allLetters[reviewIndex%allLetters.size]
  val tabs=if(language=="fr")listOf("Découvrir","Écrire","Écouter","Réviser","Progrès")else listOf("Explore","Write","Listen","Review","Progress")
- MaterialTheme(colorScheme=lightColorScheme(primary=Red,secondary=Gold,background=Ivory,surface=Color.White,onSurface=Ink)){
+ MaterialTheme(colorScheme=darkColorScheme(primary=Red,secondary=Gold,background=Ivory,surface=Panel,onSurface=Ink)){
   Scaffold(containerColor=Ivory,topBar={
-   Column(Modifier.fillMaxWidth().background(Dark).statusBarsPadding().padding(horizontal=18.dp,vertical=14.dp)){
-    Row(verticalAlignment=Alignment.CenterVertically){Text("शक्ति",fontSize=28.sp,color=Gold,fontWeight=FontWeight.Bold);Spacer(Modifier.width(10.dp));Column(Modifier.weight(1f)){Text("MAGIE DU SANSKRIT",color=Color.White,fontWeight=FontWeight.Bold,letterSpacing=2.sp);Text("Devanāgarī · apprendre en traçant",color=Color(0xFFE6D9CB),fontSize=11.sp)}}
-    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End){Text("🇫🇷",Modifier.clickable{language="fr"}.padding(6.dp),color=if(language=="fr")Gold else Color.LightGray);Text("🇬🇧",Modifier.clickable{language="en"}.padding(6.dp),color=if(language=="en")Gold else Color.LightGray)}
+   Box(Modifier.fillMaxWidth().height(226.dp).background(Dark).statusBarsPadding()){
+    Image(painterResource(id=R.drawable.shakti_portrait),contentDescription="Śakti",contentScale=ContentScale.Crop,modifier=Modifier.fillMaxHeight().width(178.dp).align(Alignment.CenterStart))
+    Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to Color.Transparent,0.38f to Dark.copy(alpha=.35f),0.56f to Dark,1f to Dark)))
+    Column(Modifier.align(Alignment.CenterEnd).fillMaxWidth(.65f).padding(end=12.dp),horizontalAlignment=Alignment.CenterHorizontally){
+     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End){Text("🇫🇷",Modifier.clickable{language="fr"}.padding(5.dp),color=if(language=="fr")Gold else Muted);Text("🇬🇧",Modifier.clickable{language="en"}.padding(5.dp),color=if(language=="en")Gold else Muted)}
+     Text("शक्ति",fontSize=40.sp,color=Gold,fontWeight=FontWeight.Bold)
+     Text("MAGIE DU SANSKRIT",color=Ink,fontWeight=FontWeight.Bold,letterSpacing=1.5.sp,fontSize=15.sp,textAlign=TextAlign.Center)
+     Text("Devanāgarī · apprendre en traçant",color=Muted,fontSize=10.sp,textAlign=TextAlign.Center)
+     Text("—  ॐ  —",color=Gold,fontSize=21.sp,modifier=Modifier.padding(top=7.dp))
+    }
+    Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(1.dp).background(Gold))
    }
-  },bottomBar={NavigationBar(containerColor=Dark){tabs.forEachIndexed{index,label->NavigationBarItem(selected=tab==index,onClick={tab=index;pagerScope.launch{pagerState.animateScrollToPage(index)}},icon={Icon(when(index){0->Icons.Default.AutoStories;1->Icons.Default.Create;2->Icons.Default.Headphones;3->Icons.Default.Style;else->Icons.Default.BarChart},null)},label={Text(label,fontSize=10.sp)},colors=NavigationBarItemDefaults.colors(selectedIconColor=Gold,selectedTextColor=Gold,unselectedIconColor=Color.LightGray,unselectedTextColor=Color.LightGray,indicatorColor=Red))}}}){
+  },bottomBar={NavigationBar(containerColor=Dark){tabs.forEachIndexed{index,label->NavigationBarItem(selected=tab==index,onClick={tab=index;pagerScope.launch{pagerState.animateScrollToPage(index)}},icon={Icon(when(index){0->Icons.Default.AutoStories;1->Icons.Default.Create;2->Icons.Default.Headphones;3->Icons.Default.Style;else->Icons.Default.BarChart},null)},label={Text(label,fontSize=10.sp)},colors=NavigationBarItemDefaults.colors(selectedIconColor=Gold,selectedTextColor=Gold,unselectedIconColor=Color.LightGray,unselectedTextColor=Color.LightGray,indicatorColor=Color(0xFF75141A)))}}}){
    HorizontalPager(state=pagerState,modifier=Modifier.fillMaxSize().padding(it),beyondViewportPageCount=1,pageSpacing=0.dp){
     page->
     Column(Modifier.fillMaxSize().padding(horizontal=16.dp).verticalScroll(rememberScrollState())){
@@ -104,7 +119,7 @@ class MainActivity:ComponentActivity(){
       Heading(if(language=="fr")"Explorer le devanāgarī" else "Explore Devanāgarī",if(language=="fr")"Des premiers signes à la lecture." else "From first signs to reading.")
       Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){FilterChip(selected=!consonantTab,onClick={consonantTab=false},label={Text(if(language=="fr")"Voyelles" else "Vowels")});FilterChip(selected=consonantTab,onClick={consonantTab=true},label={Text(if(language=="fr")"Consonnes" else "Consonants")})}
       val letters=if(consonantTab)consonants else vowels
-      LazyVerticalGrid(columns=GridCells.Fixed(4),modifier=Modifier.fillMaxWidth().height(((letters.size+3)/4*82).dp),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){items(letters){letter->Card(onClick={selected=letter},colors=CardDefaults.cardColors(containerColor=if(selected==letter)Red else Color.White)){Column(Modifier.fillMaxWidth().padding(8.dp),horizontalAlignment=Alignment.CenterHorizontally){Text(letter.glyph,fontSize=30.sp,color=if(selected==letter)Color.White else Red);Text(letter.roman,fontSize=12.sp,color=if(selected==letter)Color.White else Muted)}}}}
+      LazyVerticalGrid(columns=GridCells.Fixed(4),modifier=Modifier.fillMaxWidth().height(((letters.size+3)/4*82).dp),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){items(letters){letter->Card(onClick={selected=letter},modifier=Modifier.fillMaxWidth().aspectRatio(1f).border(if(selected==letter)2.dp else 1.dp,if(selected==letter)Color(0xFFE12B25) else GoldSoft,CircleShape),shape=CircleShape,colors=CardDefaults.cardColors(containerColor=if(selected==letter)Color(0xFF78151B) else Color(0xFF17191D))){Column(Modifier.fillMaxSize().padding(5.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){Text(letter.glyph,fontSize=30.sp,color=if(selected==letter)Color(0xFFFFE7C3) else Ink);Text(letter.roman,fontSize=12.sp,color=if(selected==letter)Color.White else Muted);Text("❀",fontSize=11.sp,color=Gold)}}}}
       if(selected in letters){Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End){IconButton(onClick={tab=2}){Icon(Icons.Default.Headphones,contentDescription="Écouter",tint=Red)};IconButton(onClick={tab=1}){Icon(Icons.Default.Create,contentDescription="Écrire",tint=Red)}}}
       InfoCard("À retenir","Les voyelles longues (ā, ī, ū) se distinguent des brèves par leur durée.")
      }
@@ -155,5 +170,5 @@ else->{
   }
  }
 }
-@Composable private fun Heading(title:String,subtitle:String){Text(title,fontSize=24.sp,fontWeight=FontWeight.Bold,color=Dark);Text(subtitle,fontSize=13.sp,color=Muted,modifier=Modifier.padding(top=4.dp,bottom=15.dp))}
-@Composable private fun InfoCard(title:String,body:String){Card(Modifier.fillMaxWidth().padding(vertical=7.dp),colors=CardDefaults.cardColors(containerColor=Color.White)){Column(Modifier.padding(15.dp)){Text(title,color=Gold,fontSize=11.sp,fontWeight=FontWeight.Bold);Text(body,color=Ink,fontSize=14.sp,modifier=Modifier.padding(top=4.dp))}}}
+@Composable private fun Heading(title:String,subtitle:String){Text(title,fontSize=24.sp,fontWeight=FontWeight.Bold,color=Ink);Text(subtitle,fontSize=13.sp,color=Muted,modifier=Modifier.padding(top=4.dp,bottom=15.dp))}
+@Composable private fun InfoCard(title:String,body:String){Card(Modifier.fillMaxWidth().padding(vertical=7.dp).border(1.dp,GoldSoft,RoundedCornerShape(14.dp)),shape=RoundedCornerShape(14.dp),colors=CardDefaults.cardColors(containerColor=Panel)){Column(Modifier.padding(15.dp)){Text(title,color=Gold,fontSize=11.sp,fontWeight=FontWeight.Bold);Text(body,color=Ink,fontSize=14.sp,modifier=Modifier.padding(top=4.dp))}}}
