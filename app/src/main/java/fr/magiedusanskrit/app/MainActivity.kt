@@ -181,7 +181,7 @@ class MainActivity:ComponentActivity(){
        Heading(if(language=="fr")"Ton parcours" else "Your progress",if(language=="fr")"Chaque caractère compte." else "Every character counts.")
        Image(painterResource(id=R.drawable.babaji_meditation_photo),contentDescription="Bābājī en méditation dans l’Himalaya",contentScale=ContentScale.Crop,modifier=Modifier.fillMaxWidth().height(205.dp).clip(RoundedCornerShape(18.dp)))
        InfoCard(if(language=="fr")"Caractères travaillés" else "Characters practised",practiced.toString())
-       InfoCard("Version","0.6 · interface harmonisée")
+       InfoCard("Version","0.5.11 · interface harmonisée")
        Text(if(language=="fr")"La progression et les exercices seront enrichis dans les prochaines versions." else "Progress and exercises will be expanded in future versions.",color=Muted)
      }
      4->{
