@@ -101,7 +101,7 @@ class MainActivity:ComponentActivity(){
  var reviewDirection by remember{mutableStateOf("write")}
  var reviewRevealed by remember{mutableStateOf(false)}
  val reviewLetter=allLetters[reviewIndex%allLetters.size]
- val tabs=if(language=="fr")listOf("Découvrir","Écrire","Réviser","Progrès","J’ai Ma...")else listOf("Explore","Write","Review","Progress","Jai Ma...")
+ val tabs=if(language=="fr")listOf("Découvrir","Écrire","Réviser","Progrès","Jai Ma")else listOf("Explore","Write","Review","Progress","Jai Ma")
  MaterialTheme(colorScheme=darkColorScheme(primary=Red,secondary=Gold,background=Ivory,surface=Panel,onSurface=Ink)){
   Scaffold(containerColor=Ivory,topBar={
    Box(Modifier.fillMaxWidth().height(190.dp).background(Dark).statusBarsPadding()){
@@ -186,7 +186,7 @@ class MainActivity:ComponentActivity(){
      }
      4->{
       if(selectedStotra<0){
-        Heading("J’ai Ma...",if(language=="fr")"Textes traditionnels de la Durgā Saptashatī." else "Traditional texts from the Durgā Saptashatī.")
+        Heading("Jai Ma",if(language=="fr")"Textes traditionnels de la Durgā Saptashatī." else "Traditional texts from the Durgā Saptashatī.")
         Image(painterResource(id=R.drawable.durga_tiger_photo),contentDescription="Mā Durgā avec son tigre",contentScale=ContentScale.Crop,modifier=Modifier.fillMaxWidth().height(205.dp).clip(RoundedCornerShape(18.dp)))
         val names=listOf("Durgā Saptaślokī","Siddha Kunjikā Stotram","Devī Kavacham","Kīlaka Stotram","Argalā Stotram")
        names.forEachIndexed{index,name->
