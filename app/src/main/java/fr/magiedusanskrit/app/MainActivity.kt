@@ -87,7 +87,7 @@ class MainActivity:ComponentActivity(){
     Row(verticalAlignment=Alignment.CenterVertically){Text("शक्ति",fontSize=28.sp,color=Gold,fontWeight=FontWeight.Bold);Spacer(Modifier.width(10.dp));Column(Modifier.weight(1f)){Text("MAGIE DU SANSKRIT",color=Color.White,fontWeight=FontWeight.Bold,letterSpacing=2.sp);Text("Devanāgarī · apprendre en traçant",color=Color(0xFFE6D9CB),fontSize=11.sp)}}
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End){Text("🇫🇷",Modifier.clickable{language="fr"}.padding(6.dp),color=if(language=="fr")Gold else Color.LightGray);Text("🇬🇧",Modifier.clickable{language="en"}.padding(6.dp),color=if(language=="en")Gold else Color.LightGray)}
    }
-  },bottomBar={NavigationBar(containerColor=Dark){tabs.forEachIndexed{index,label->NavigationBarItem(selected=tab==index,onClick={tab=index},icon={Icon(when(index){0->Icons.Default.AutoStories;1->Icons.Default.Create;2->Icons.Default.Headphones;else->Icons.Default.BarChart},null)},label={Text(label,fontSize=10.sp)},colors=NavigationBarItemDefaults.colors(selectedIconColor=Gold,selectedTextColor=Gold,unselectedIconColor=Color.LightGray,unselectedTextColor=Color.LightGray,indicatorColor=Red))}}}){
+  },bottomBar={NavigationBar(containerColor=Dark){tabs.forEachIndexed{index,label->NavigationBarItem(selected=tab==index,onClick={tab=index},icon={Icon(when(index){0->Icons.Default.AutoStories;1->Icons.Default.Create;2->Icons.Default.Headphones;3->Icons.Default.Style;else->Icons.Default.BarChart},null)},label={Text(label,fontSize=10.sp)},colors=NavigationBarItemDefaults.colors(selectedIconColor=Gold,selectedTextColor=Gold,unselectedIconColor=Color.LightGray,unselectedTextColor=Color.LightGray,indicatorColor=Red))}}}){
    Column(Modifier.fillMaxSize().padding(it).pointerInput(tab){var total=0f;detectHorizontalDragGestures(onHorizontalDrag={change,drag->total+=drag;change.consume()},onDragEnd={if(kotlin.math.abs(total)>85f){tab=(tab+if(total<0)1 else -1).coerceIn(0,4)};total=0f})}.padding(horizontal=16.dp).verticalScroll(rememberScrollState())){
     when(tab){
      0->{
@@ -120,7 +120,18 @@ class MainActivity:ComponentActivity(){
       Text(selected.roman,color=Muted,modifier=Modifier.fillMaxWidth(),textAlign=TextAlign.Center)
       Button(onClick={onSpeak(selected.glyph)},modifier=Modifier.fillMaxWidth()){Icon(Icons.Default.PlayArrow,null);Text(if(language=="fr")"Écouter" else "Listen")}
      }
-     else->{
+     3->{
+      Heading(if(language=="fr")"Réviser à l’aveugle" else "Blind review",if(language=="fr")"Retrouve la lettre sans regarder la solution." else "Recall the letter without seeing the answer.")
+      Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){listOf("glyph","roman","sound").forEach{m->FilterChip(selected=reviewMode==m,onClick={reviewMode=m;reviewRevealed=false;reviewAnswer=""},label={Text(when(m){"glyph"->"देवनागरी";"roman"->"IAST";else->if(language=="fr")"Son" else "Sound"})})}}
+      Card(Modifier.fillMaxWidth().padding(vertical=10.dp),colors=CardDefaults.cardColors(containerColor=Color.White)){Column(Modifier.fillMaxWidth().padding(20.dp),horizontalAlignment=Alignment.CenterHorizontally){
+       Text(if(reviewMode=="glyph")reviewLetter.glyph else if(reviewMode=="roman")reviewLetter.roman else "♫",fontSize=if(reviewMode=="glyph")72.sp else 42.sp,color=Red)
+       if(reviewMode=="sound")Button(onClick={onSpeak(reviewLetter.glyph)}){Icon(Icons.Default.PlayArrow,null);Text(if(language=="fr")"Écouter le son" else "Play sound")}
+       if(!reviewRevealed){OutlinedTextField(value=reviewAnswer,onValueChange={reviewAnswer=it},label={Text(if(language=="fr")"Ta réponse (IAST ou devanāgarī)" else "Your answer (IAST or Devanāgarī)")},modifier=Modifier.fillMaxWidth());Button(onClick={reviewRevealed=true},modifier=Modifier.fillMaxWidth()){Text(if(language=="fr")"Révéler la réponse" else "Reveal answer")}}
+       else{Text(reviewLetter.glyph+" · "+reviewLetter.roman,fontSize=30.sp,color=Red);Text(if(language=="fr")"Compare ta réponse et évalue-toi." else "Compare your answer and self-assess.")}
+       Button(onClick={reviewIndex=(reviewIndex+1..reviewIndex+allLetters.size).random();reviewRevealed=false;reviewAnswer=""},modifier=Modifier.fillMaxWidth()){Text(if(language=="fr")"Fiche suivante (aléatoire)" else "Next random card")}
+      }}
+     }
+else->{
       Heading(if(language=="fr")"Ton parcours" else "Your progress",if(language=="fr")"Chaque caractère compte." else "Every character counts.")
       InfoCard(if(language=="fr")"Caractères travaillés" else "Characters practised",practiced.toString())
       InfoCard("Version","0.2 · refonte et révision")
