@@ -159,13 +159,22 @@ class MainActivity:ComponentActivity(){
       Heading(if(language=="fr")"Réviser à l’aveugle" else "Blind review",if(language=="fr")"Retrouve la lettre sans regarder la solution." else "Recall the letter without seeing the answer.")
       Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){listOf("glyph","roman","sound").forEach{m->FilterChip(selected=reviewMode==m,onClick={reviewMode=m;reviewRevealed=false;reviewAnswer=""},label={Text(when(m){"glyph"->"देवनागरी";"roman"->if(language=="fr")"Écriture latine" else "Latin script";else->if(language=="fr")"Son" else "Sound"})})}}
       Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){FilterChip(selected=reviewDirection=="write",onClick={reviewDirection="write";reviewRevealed=false;reviewAnswer=""},label={Text(if(language=="fr")"Écrire" else "Write")});FilterChip(selected=reviewDirection=="speak",onClick={reviewDirection="speak";reviewRevealed=false;reviewAnswer=""},label={Text(if(language=="fr")"Prononcer" else "Speak")})}
-      Card(Modifier.fillMaxWidth().padding(vertical=10.dp),colors=CardDefaults.cardColors(containerColor=Color.White)){Column(Modifier.fillMaxWidth().padding(20.dp),horizontalAlignment=Alignment.CenterHorizontally){
+      Card(Modifier.fillMaxWidth().padding(vertical=10.dp),colors=CardDefaults.cardColors(containerColor=Color.White,contentColor=Color(0xFF211A18))){CompositionLocalProvider(LocalContentColor provides Color(0xFF211A18)){Column(Modifier.fillMaxWidth().padding(20.dp),horizontalAlignment=Alignment.CenterHorizontally){
        Text(if(reviewMode=="glyph")reviewLetter.glyph else if(reviewMode=="roman")reviewLetter.roman else "♫",fontSize=if(reviewMode=="glyph")72.sp else 42.sp,color=Red)
        if(reviewMode=="sound")Button(onClick={onSpeak(reviewLetter.glyph)}){Icon(Icons.Default.PlayArrow,null);Text(if(language=="fr")"Écouter le son" else "Play sound")}
-       if(!reviewRevealed){if(reviewDirection=="write")OutlinedTextField(value=reviewAnswer,onValueChange={reviewAnswer=it},label={Text(if(language=="fr")"Ta réponse (écriture latine ou devanāgarī)" else "Your answer (Latin script or Devanāgarī)")},modifier=Modifier.fillMaxWidth()) else Text(if(language=="fr")"Prononce à voix haute, puis révèle la solution pour t'autoévaluer." else "Say it aloud, then reveal the answer to self-assess.");Button(onClick={reviewRevealed=true},modifier=Modifier.fillMaxWidth()){Text(if(language=="fr")"Révéler la réponse" else "Reveal answer")}}
+       if(!reviewRevealed){if(reviewDirection=="write"){
+        OutlinedTextField(value=reviewAnswer,onValueChange={reviewAnswer=it},label={Text(if(language=="fr")"Ta réponse (écriture latine ou devanāgarī)" else "Your answer (Latin script or Devanāgarī)")},modifier=Modifier.fillMaxWidth(),textStyle=MaterialTheme.typography.bodyLarge.copy(color=Color(0xFF211A18)))
+        val expected=if(reviewMode=="glyph")reviewLetter.roman else reviewLetter.glyph
+        val normalized=reviewAnswer.trim().lowercase()
+        val target=expected.trim().lowercase()
+        val isCorrect=normalized==target
+        val isPartial=normalized.isNotEmpty() && target.startsWith(normalized)
+        if(normalized.isNotEmpty())Text(if(isCorrect){if(language=="fr")"Bien joué !" else "Well done!"}else if(isPartial){if(language=="fr")"Continue…" else "Keep going…"}else{if(language=="fr")"Essaie encore" else "Try again"},color=if(isCorrect)Color(0xFF247A4B) else if(isPartial)Color(0xFF8A6A28) else Color(0xFF9A4B3F),fontSize=14.sp,fontWeight=FontWeight.SemiBold,modifier=Modifier.padding(top=8.dp))
+       }else Text(if(language=="fr")"Prononce à voix haute, puis révèle la solution pour t'autoévaluer." else "Say it aloud, then reveal the answer to self-assess.")
+       Button(onClick={reviewRevealed=true},modifier=Modifier.fillMaxWidth()){Text(if(language=="fr")"Révéler la réponse" else "Reveal answer")}}
        else{Text(reviewLetter.glyph+" · "+reviewLetter.roman,fontSize=30.sp,color=Red);Text(if(language=="fr")"Compare ta réponse et évalue-toi." else "Compare your answer and self-assess.")}
        Button(onClick={reviewIndex=(reviewIndex+1..reviewIndex+allLetters.size).random();reviewRevealed=false;reviewAnswer=""},modifier=Modifier.fillMaxWidth()){Text(if(language=="fr")"Fiche suivante (aléatoire)" else "Next random card")}
-      }}
+      }}}
      }
 else->{
       Heading(if(language=="fr")"Ton parcours" else "Your progress",if(language=="fr")"Chaque caractère compte." else "Every character counts.")
