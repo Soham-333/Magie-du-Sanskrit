@@ -17,6 +17,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Restore Shakti portrait asset
+        run: |
+          mkdir -p app/src/main/res/drawable-nodpi
+          base64 -d tools/shakti_portrait.jpg.b64 > app/src/main/res/drawable-nodpi/shakti_portrait.jpg
       - run: gradle --no-daemon :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
