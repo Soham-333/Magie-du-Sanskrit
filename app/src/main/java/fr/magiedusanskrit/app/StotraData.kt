@@ -149,5 +149,5 @@ private val stotraTexts = listOf(
 ॥ इति देव्याः कीलकस्तोत्रं सम्पूर्णम् ॥
 """.trimIndent()
 )
-private fun stotraLines(index:Int):List<Pair<String,String>> =
+fun stotraLines(index:Int):List<Pair<String,String>> =
  stotraTexts[index].second.lines().filter{it.isNotBlank()}.map{it.trim() to devanagariToIast(it.trim())}
