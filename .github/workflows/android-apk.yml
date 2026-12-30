@@ -43,6 +43,27 @@ jobs:
                   image.verify()
               print(f"Verified WebP: {path}")
           PY
+      - name: Restore Durga and Babaji illustrations
+        run: |
+          mkdir -p app/src/main/res/drawable-nodpi
+          python - <<'PY'
+          import base64
+          from pathlib import Path
+          for name in ("durga_tiger", "babaji_meditation"):
+              encoded = Path(f"tools/{name}.webp.b64").read_text().strip()
+              raw = base64.b64decode(encoded, validate=True)
+              target = Path(f"app/src/main/res/drawable-nodpi/{name}_photo.webp")
+              target.write_bytes(raw)
+              print(f"Restored {target}: {len(raw)} bytes")
+          PY
+          python - <<'PY'
+          from PIL import Image
+          for name in ("durga_tiger", "babaji_meditation"):
+              path = f"app/src/main/res/drawable-nodpi/{name}_photo.webp"
+              with Image.open(path) as image:
+                  image.verify()
+              print(f"Verified WebP: {path}")
+          PY
       - run: gradle --no-daemon :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
