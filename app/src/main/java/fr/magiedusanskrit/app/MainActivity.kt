@@ -98,15 +98,15 @@ class MainActivity:ComponentActivity(){
  val tabs=if(language=="fr")listOf("Découvrir","Écrire","Écouter","Réviser","Progrès")else listOf("Explore","Write","Listen","Review","Progress")
  MaterialTheme(colorScheme=darkColorScheme(primary=Red,secondary=Gold,background=Ivory,surface=Panel,onSurface=Ink)){
   Scaffold(containerColor=Ivory,topBar={
-   Box(Modifier.fillMaxWidth().height(132.dp).background(Dark).statusBarsPadding()){
+   Box(Modifier.fillMaxWidth().height(154.dp).background(Dark).statusBarsPadding()){
     Image(painterResource(id=R.drawable.shakti_portrait),contentDescription="Śakti",contentScale=ContentScale.Crop,alignment=Alignment.TopCenter,modifier=Modifier.fillMaxHeight().width(118.dp).align(Alignment.CenterStart))
     Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to Color.Transparent,0.28f to Dark.copy(alpha=.35f),0.48f to Dark,1f to Dark)))
     Column(Modifier.align(Alignment.CenterEnd).fillMaxWidth(.72f).padding(end=8.dp),horizontalAlignment=Alignment.CenterHorizontally){
      Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End){Text("🇫🇷",Modifier.clickable{language="fr"}.padding(5.dp),color=if(language=="fr")Gold else Muted);Text("🇬🇧",Modifier.clickable{language="en"}.padding(5.dp),color=if(language=="en")Gold else Muted)}
      Text("शक्ति",fontSize=29.sp,color=Gold,fontWeight=FontWeight.Bold)
-     Text("MAGIE DU SANSKRIT",color=Ink,fontWeight=FontWeight.Bold,letterSpacing=1.1.sp,fontSize=12.sp,textAlign=TextAlign.Center)
-     Text("Devanāgarī · apprendre en traçant",color=Muted,fontSize=8.sp,textAlign=TextAlign.Center)
-     Text("—  ॐ  —",color=Gold,fontSize=16.sp,modifier=Modifier.padding(top=2.dp))
+     Text("MAGIE DU SANSKRIT",color=Ink,fontWeight=FontWeight.Bold,letterSpacing=1.1.sp,fontSize=12.sp,textAlign=TextAlign.Center,modifier=Modifier.padding(top=3.dp))
+     Text("Devanāgarī · apprendre en traçant",color=Muted,fontSize=9.sp,textAlign=TextAlign.Center,modifier=Modifier.padding(top=8.dp))
+     Text("—  ॐ  —",color=Gold,fontSize=17.sp,modifier=Modifier.padding(top=4.dp))
     }
     Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(1.dp).background(Gold))
    }
@@ -120,7 +120,7 @@ class MainActivity:ComponentActivity(){
       Heading(if(language=="fr")"Explorer le devanāgarī" else "Explore Devanāgarī",if(language=="fr")"Des premiers signes à la lecture." else "From first signs to reading.")
       Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){FilterChip(selected=!consonantTab,onClick={consonantTab=false},label={Text(if(language=="fr")"Voyelles" else "Vowels")});FilterChip(selected=consonantTab,onClick={consonantTab=true},label={Text(if(language=="fr")"Consonnes" else "Consonants")})}
       val letters=if(consonantTab)consonants else vowels
-      LazyVerticalGrid(columns=GridCells.Fixed(4),modifier=Modifier.fillMaxWidth().height(((letters.size+3)/4*59).dp),horizontalArrangement=Arrangement.spacedBy(5.dp),verticalArrangement=Arrangement.spacedBy(5.dp),userScrollEnabled=false){items(letters){letter->Box(Modifier.fillMaxWidth().height(59.dp),contentAlignment=Alignment.Center){Card(onClick={selected=letter},modifier=Modifier.size(55.dp).border(if(selected==letter)2.dp else 1.dp,if(selected==letter)Color(0xFFE12B25) else GoldSoft,CircleShape),shape=CircleShape,colors=CardDefaults.cardColors(containerColor=if(selected==letter)Color(0xFF78151B) else Color(0xFF17191D))){Column(Modifier.fillMaxSize().padding(2.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){Text(letter.glyph,fontSize=23.sp,color=if(selected==letter)Color(0xFFFFE7C3) else Ink);Text(letter.roman,fontSize=9.sp,color=if(selected==letter)Color.White else Muted)}}}}}
+      LazyVerticalGrid(columns=GridCells.Fixed(4),modifier=Modifier.fillMaxWidth().height((((letters.size+3)/4*59)+(((letters.size+3)/4)-1)*5).dp),horizontalArrangement=Arrangement.spacedBy(5.dp),verticalArrangement=Arrangement.spacedBy(5.dp),userScrollEnabled=false){items(letters){letter->Box(Modifier.fillMaxWidth().height(59.dp),contentAlignment=Alignment.Center){Card(onClick={selected=letter},modifier=Modifier.size(55.dp).border(if(selected==letter)2.dp else 1.dp,if(selected==letter)Color(0xFFE12B25) else GoldSoft,CircleShape),shape=CircleShape,colors=CardDefaults.cardColors(containerColor=if(selected==letter)Color(0xFF78151B) else Color(0xFF17191D))){Column(Modifier.fillMaxSize().padding(2.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){Text(letter.glyph,fontSize=23.sp,color=if(selected==letter)Color(0xFFFFE7C3) else Ink);Text(letter.roman,fontSize=9.sp,color=if(selected==letter)Color.White else Muted)}}}}}
       if(selected in letters){Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End){IconButton(onClick={tab=2}){Icon(Icons.Default.Headphones,contentDescription="Écouter",tint=Red)};IconButton(onClick={tab=1}){Icon(Icons.Default.Create,contentDescription="Écrire",tint=Red)}}}
 
      }
