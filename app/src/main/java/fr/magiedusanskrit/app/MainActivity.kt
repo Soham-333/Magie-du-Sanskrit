@@ -32,6 +32,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -80,10 +83,12 @@ class MainActivity:ComponentActivity(){
 @Composable private fun App(onSpeak:(String)->Unit){
  var language by remember{mutableStateOf("fr")}
  var tab by remember{mutableIntStateOf(0)}
- val pagerState=rememberPagerState(initialPage=0,pageCount={5})
+ val pagerState=rememberPagerState(initialPage=0,pageCount={4})
  val pagerScope=rememberCoroutineScope()
  LaunchedEffect(pagerState.currentPage){tab=pagerState.currentPage}
  var selected by remember{mutableStateOf(vowels.first())}
+ var cardFlipped by remember{mutableStateOf(false)}
+ var startWithRoman by remember{mutableStateOf(false)}
  var consonantTab by remember{mutableStateOf(false)}
  var mode by remember{mutableStateOf(Mode.WATERMARK)}
  var revealed by remember{mutableStateOf(false)}
@@ -95,7 +100,7 @@ class MainActivity:ComponentActivity(){
  var reviewDirection by remember{mutableStateOf("write")}
  var reviewRevealed by remember{mutableStateOf(false)}
  val reviewLetter=allLetters[reviewIndex%allLetters.size]
- val tabs=if(language=="fr")listOf("Découvrir","Écrire","Écouter","Réviser","Progrès")else listOf("Explore","Write","Listen","Review","Progress")
+ val tabs=if(language=="fr")listOf("Découvrir","Écrire","Réviser","Progrès")else listOf("Explore","Write","Review","Progress")
  MaterialTheme(colorScheme=darkColorScheme(primary=Red,secondary=Gold,background=Ivory,surface=Panel,onSurface=Ink)){
   Scaffold(containerColor=Ivory,topBar={
    Box(Modifier.fillMaxWidth().height(190.dp).background(Dark).statusBarsPadding()){
@@ -110,7 +115,7 @@ class MainActivity:ComponentActivity(){
     }
     Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(1.dp).background(Gold))
    }
-  },bottomBar={NavigationBar(containerColor=Dark){tabs.forEachIndexed{index,label->NavigationBarItem(selected=tab==index,onClick={tab=index;pagerScope.launch{pagerState.animateScrollToPage(index)}},icon={Icon(when(index){0->Icons.Default.AutoStories;1->Icons.Default.Create;2->Icons.Default.Headphones;3->Icons.Default.Style;else->Icons.Default.BarChart},null)},label={Text(label,fontSize=10.sp)},colors=NavigationBarItemDefaults.colors(selectedIconColor=Gold,selectedTextColor=Gold,unselectedIconColor=Color.LightGray,unselectedTextColor=Color.LightGray,indicatorColor=Color(0xFF75141A)))}}}){
+  },bottomBar={NavigationBar(containerColor=Dark){tabs.forEachIndexed{index,label->NavigationBarItem(selected=tab==index,onClick={tab=index;pagerScope.launch{pagerState.animateScrollToPage(index)}},icon={Icon(when(index){0->Icons.Default.AutoStories;1->Icons.Default.Create;2->Icons.Default.Style;else->Icons.Default.BarChart},null)},label={Text(label,fontSize=10.sp)},colors=NavigationBarItemDefaults.colors(selectedIconColor=Gold,selectedTextColor=Gold,unselectedIconColor=Color.LightGray,unselectedTextColor=Color.LightGray,indicatorColor=Color(0xFF75141A)))}}}){
    HorizontalPager(state=pagerState,modifier=Modifier.fillMaxSize().padding(it),beyondViewportPageCount=1,pageSpacing=0.dp){
     page->
     Column(Modifier.fillMaxSize().padding(horizontal=16.dp).verticalScroll(rememberScrollState())){
@@ -119,9 +124,19 @@ class MainActivity:ComponentActivity(){
       Spacer(Modifier.height(18.dp))
       Heading(if(language=="fr")"Explorer le devanāgarī" else "Explore Devanāgarī",if(language=="fr")"Des premiers signes à la lecture." else "From first signs to reading.")
       Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){FilterChip(selected=!consonantTab,onClick={consonantTab=false},label={Text(if(language=="fr")"Voyelles" else "Vowels")});FilterChip(selected=consonantTab,onClick={consonantTab=true},label={Text(if(language=="fr")"Consonnes" else "Consonants")})}
+      Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
+       FilterChip(selected=!startWithRoman,onClick={startWithRoman=false;cardFlipped=false},label={Text("देवनागरी",fontSize=12.sp)})
+       FilterChip(selected=startWithRoman,onClick={startWithRoman=true;cardFlipped=false},label={Text("IAST",fontSize=12.sp)})
+      }
       val letters=if(consonantTab)consonants else vowels
-      LazyVerticalGrid(columns=GridCells.Fixed(4),modifier=Modifier.fillMaxWidth().height((((letters.size+3)/4*72)+(((letters.size+3)/4)-1)*6).dp),horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(6.dp),userScrollEnabled=false){items(letters){letter->Box(Modifier.fillMaxWidth().height(72.dp),contentAlignment=Alignment.Center){Card(onClick={selected=letter},modifier=Modifier.size(66.dp).border(if(selected==letter)2.dp else 1.dp,if(selected==letter)Color(0xFFE12B25) else GoldSoft,CircleShape),shape=CircleShape,colors=CardDefaults.cardColors(containerColor=if(selected==letter)Color(0xFF78151B) else Color(0xFF17191D))){Column(Modifier.fillMaxSize().padding(2.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){Text(letter.glyph,fontSize=23.sp,color=if(selected==letter)Color(0xFFFFE7C3) else Ink);Text(letter.roman,fontSize=9.sp,color=if(selected==letter)Color.White else Muted)}}}}}
-      if(selected in letters){Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End){IconButton(onClick={tab=2}){Icon(Icons.Default.Headphones,contentDescription="Écouter",tint=Red)};IconButton(onClick={tab=1}){Icon(Icons.Default.Create,contentDescription="Écrire",tint=Red)}}}
+      LazyVerticalGrid(columns=GridCells.Fixed(4),modifier=Modifier.fillMaxWidth().height((((letters.size+3)/4*72)+(((letters.size+3)/4)-1)*6).dp),horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(6.dp),userScrollEnabled=false){items(letters){letter->
+       val isSelected=selected==letter
+       val rotation by animateFloatAsState(if(isSelected&&cardFlipped)180f else 0f,animationSpec=tween(420),label="cardFlip")
+       Card(onClick={if(selected==letter){cardFlipped=!cardFlipped}else{selected=letter;cardFlipped=true};onSpeak(letter.glyph)},modifier=Modifier.size(66.dp).graphicsLayer{rotationY=rotation;cameraDistance=12*density;if(rotation>90f)scaleX=-1f}.border(if(isSelected)2.dp else 1.dp,if(isSelected)Color(0xFFE12B25) else GoldSoft,CircleShape),shape=CircleShape,colors=CardDefaults.cardColors(containerColor=if(isSelected)Color(0xFF78151B) else Color(0xFF17191D))){
+        Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){Text(if(isSelected&&cardFlipped){if(startWithRoman)letter.glyph else letter.roman}else{if(startWithRoman)letter.roman else letter.glyph},fontSize=if(startWithRoman)18.sp else 23.sp,color=if(isSelected)Color(0xFFFFE7C3) else Ink,textAlign=TextAlign.Center)}
+       }
+      }}
+      if(selected in letters){Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End){IconButton(onClick={tab=1;pagerScope.launch{pagerState.animateScrollToPage(1)}}){Icon(Icons.Default.Create,contentDescription="Écrire",tint=Red)}}}
 
      }
      1->{
@@ -139,15 +154,8 @@ class MainActivity:ComponentActivity(){
       if(revealed)InfoCard(if(language=="fr")"Comparer" else "Compare",selected.glyph+" · "+selected.roman)
       Button(onClick={practiced++;strokes.clear();revealed=false;selected=allLetters[(allLetters.indexOf(selected)+1)%allLetters.size]},modifier=Modifier.fillMaxWidth()){Text(if(language=="fr")"Caractère suivant" else "Next character")}
      }
+
      2->{
-      Heading("Śakti · शक्ति",if(language=="fr")"Écoute le caractère sélectionné." else "Listen to the selected character.")
-      InfoCard(if(language=="fr")"Voix Android" else "Android voice","La voix dépend des langues et voix installées sur ton appareil. Hindi peut servir de solution de repli.")
-      Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){allLetters.forEach{letter->FilterChip(selected=letter==selected,onClick={selected=letter},label={Text(letter.glyph+" "+letter.roman,fontSize=11.sp)})}}
-      Text(selected.glyph,fontSize=90.sp,color=Red,modifier=Modifier.fillMaxWidth(),textAlign=TextAlign.Center)
-      Text(selected.roman,color=Muted,modifier=Modifier.fillMaxWidth(),textAlign=TextAlign.Center)
-      Button(onClick={onSpeak(selected.glyph)},modifier=Modifier.fillMaxWidth()){Icon(Icons.Default.PlayArrow,null);Text(if(language=="fr")"Écouter" else "Listen")}
-     }
-     3->{
       Heading(if(language=="fr")"Réviser à l’aveugle" else "Blind review",if(language=="fr")"Retrouve la lettre sans regarder la solution." else "Recall the letter without seeing the answer.")
       Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){listOf("glyph","roman","sound").forEach{m->FilterChip(selected=reviewMode==m,onClick={reviewMode=m;reviewRevealed=false;reviewAnswer=""},label={Text(when(m){"glyph"->"देवनागरी";"roman"->"IAST";else->if(language=="fr")"Son" else "Sound"})})}}
       Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){FilterChip(selected=reviewDirection=="write",onClick={reviewDirection="write";reviewRevealed=false;reviewAnswer=""},label={Text(if(language=="fr")"Écrire" else "Write")});FilterChip(selected=reviewDirection=="speak",onClick={reviewDirection="speak";reviewRevealed=false;reviewAnswer=""},label={Text(if(language=="fr")"Prononcer" else "Speak")})}
