@@ -178,29 +178,17 @@ class MainActivity:ComponentActivity(){
       }}}
      }
      3->{
-      Box(Modifier.fillMaxWidth().height(225.dp).clip(RoundedCornerShape(18.dp))){
-       Image(painterResource(id=R.drawable.babaji_meditation_photo),contentDescription="Bābājī en méditation dans l’Himalaya",contentScale=ContentScale.Crop,modifier=Modifier.fillMaxSize())
-       Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.Transparent,0.48f to Color.Transparent,1f to Dark.copy(alpha=.78f))))
-       Column(Modifier.align(Alignment.BottomStart).padding(16.dp)){
-        Text(if(language=="fr")"Ton parcours" else "Your progress",fontSize=25.sp,fontWeight=FontWeight.Bold,color=Gold)
-        Text(if(language=="fr")"Chaque caractère compte." else "Every character counts.",fontSize=13.sp,color=Ink)
-       }
-      }
-      InfoCard(if(language=="fr")"Caractères travaillés" else "Characters practised",practiced.toString())
-      InfoCard("Version","0.6 · interface harmonisée")
-      Text(if(language=="fr")"La progression et les exercices seront enrichis dans les prochaines versions." else "Progress and exercises will be expanded in future versions.",color=Muted)
+       Heading(if(language=="fr")"Ton parcours" else "Your progress",if(language=="fr")"Chaque caractère compte." else "Every character counts.")
+       Image(painterResource(id=R.drawable.babaji_meditation_photo),contentDescription="Bābājī en méditation dans l’Himalaya",contentScale=ContentScale.Crop,modifier=Modifier.fillMaxWidth().height(205.dp).clip(RoundedCornerShape(18.dp)))
+       InfoCard(if(language=="fr")"Caractères travaillés" else "Characters practised",practiced.toString())
+       InfoCard("Version","0.6 · interface harmonisée")
+       Text(if(language=="fr")"La progression et les exercices seront enrichis dans les prochaines versions." else "Progress and exercises will be expanded in future versions.",color=Muted)
      }
      4->{
       if(selectedStotra<0){
-       Box(Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(18.dp))){
-        Image(painterResource(id=R.drawable.durga_tiger_photo),contentDescription="Mā Durgā avec son tigre",contentScale=ContentScale.Crop,modifier=Modifier.fillMaxSize())
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.Transparent,0.5f to Color.Transparent,1f to Dark.copy(alpha=.78f))))
-        Column(Modifier.align(Alignment.BottomStart).padding(16.dp)){
-         Text("J’ai Ma...",fontSize=27.sp,fontWeight=FontWeight.Bold,color=Gold)
-         Text(if(language=="fr")"Textes traditionnels de la Durgā Saptashatī." else "Traditional texts from the Durgā Saptashatī.",fontSize=13.sp,color=Ink)
-        }
-       }
-       val names=listOf("Durgā Saptaślokī","Siddha Kunjikā Stotram","Devī Kavacham","Kīlaka Stotram","Argalā Stotram")
+        Heading("J’ai Ma...",if(language=="fr")"Textes traditionnels de la Durgā Saptashatī." else "Traditional texts from the Durgā Saptashatī.")
+        Image(painterResource(id=R.drawable.durga_tiger_photo),contentDescription="Mā Durgā avec son tigre",contentScale=ContentScale.Crop,modifier=Modifier.fillMaxWidth().height(205.dp).clip(RoundedCornerShape(18.dp)))
+        val names=listOf("Durgā Saptaślokī","Siddha Kunjikā Stotram","Devī Kavacham","Kīlaka Stotram","Argalā Stotram")
        names.forEachIndexed{index,name->
         Card(Modifier.fillMaxWidth().padding(vertical=6.dp).clickable{selectedStotra=index},shape=RoundedCornerShape(14.dp),colors=CardDefaults.cardColors(containerColor=Panel)){
          Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically){
