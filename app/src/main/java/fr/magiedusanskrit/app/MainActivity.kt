@@ -83,7 +83,8 @@ class MainActivity:ComponentActivity(){
 @Composable private fun App(onSpeak:(String)->Unit){
  var language by remember{mutableStateOf("fr")}
  var tab by remember{mutableIntStateOf(0)}
- val pagerState=rememberPagerState(initialPage=0,pageCount={4})
+ var selectedStotra by remember{mutableIntStateOf(-1)}
+ val pagerState=rememberPagerState(initialPage=0,pageCount={5})
  val pagerScope=rememberCoroutineScope()
  LaunchedEffect(pagerState.currentPage){tab=pagerState.currentPage}
  var selected by remember{mutableStateOf(vowels.first())}
@@ -100,7 +101,7 @@ class MainActivity:ComponentActivity(){
  var reviewDirection by remember{mutableStateOf("write")}
  var reviewRevealed by remember{mutableStateOf(false)}
  val reviewLetter=allLetters[reviewIndex%allLetters.size]
- val tabs=if(language=="fr")listOf("Découvrir","Écrire","Réviser","Progrès")else listOf("Explore","Write","Review","Progress")
+ val tabs=if(language=="fr")listOf("Découvrir","Écrire","Réviser","Progrès","Jai Ma Durga")else listOf("Explore","Write","Review","Progress","Jai Ma Durga")
  MaterialTheme(colorScheme=darkColorScheme(primary=Red,secondary=Gold,background=Ivory,surface=Panel,onSurface=Ink)){
   Scaffold(containerColor=Ivory,topBar={
    Box(Modifier.fillMaxWidth().height(190.dp).background(Dark).statusBarsPadding()){
@@ -115,7 +116,7 @@ class MainActivity:ComponentActivity(){
     }
     Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(1.dp).background(Gold))
    }
-  },bottomBar={NavigationBar(containerColor=Dark){tabs.forEachIndexed{index,label->NavigationBarItem(selected=tab==index,onClick={tab=index;pagerScope.launch{pagerState.animateScrollToPage(index)}},icon={Icon(when(index){0->Icons.Default.AutoStories;1->Icons.Default.Create;2->Icons.Default.Style;else->Icons.Default.BarChart},null)},label={Text(label,fontSize=10.sp)},colors=NavigationBarItemDefaults.colors(selectedIconColor=Gold,selectedTextColor=Gold,unselectedIconColor=Color.LightGray,unselectedTextColor=Color.LightGray,indicatorColor=Color(0xFF75141A)))}}}){
+  },bottomBar={NavigationBar(containerColor=Dark){tabs.forEachIndexed{index,label->NavigationBarItem(selected=tab==index,onClick={tab=index;pagerScope.launch{pagerState.animateScrollToPage(index)}},icon={Icon(when(index){0->Icons.Default.AutoStories;1->Icons.Default.Create;2->Icons.Default.Style;3->Icons.Default.BarChart;else->Icons.Default.Favorite},null)},label={Text(label,fontSize=10.sp)},colors=NavigationBarItemDefaults.colors(selectedIconColor=Gold,selectedTextColor=Gold,unselectedIconColor=Color.LightGray,unselectedTextColor=Color.LightGray,indicatorColor=Color(0xFF75141A)))}}}){
    HorizontalPager(state=pagerState,modifier=Modifier.fillMaxSize().padding(it),beyondViewportPageCount=1,pageSpacing=0.dp){
     page->
     Column(Modifier.fillMaxSize().padding(horizontal=16.dp).verticalScroll(rememberScrollState())){
@@ -175,16 +176,57 @@ class MainActivity:ComponentActivity(){
        Button(onClick={reviewIndex=(reviewIndex+1..reviewIndex+allLetters.size).random();reviewRevealed=false;reviewAnswer=""},modifier=Modifier.fillMaxWidth()){Text(if(language=="fr")"Fiche suivante (aléatoire)" else "Next random card")}
       }}}
      }
-else->{
+3->{
       Heading(if(language=="fr")"Ton parcours" else "Your progress",if(language=="fr")"Chaque caractère compte." else "Every character counts.")
       InfoCard(if(language=="fr")"Caractères travaillés" else "Characters practised",practiced.toString())
       InfoCard("Version","0.2 · refonte et révision")
       Text(if(language=="fr")"La progression et les exercices seront enrichis dans les prochaines versions." else "Progress and exercises will be expanded in future versions.",color=Muted)
      }
+     4->{
+      if(selectedStotra<0){
+       Heading("Jai Ma Durga",if(language=="fr")"Textes traditionnels de la Durgā Saptashatī." else "Traditional texts from the Durgā Saptashatī.")
+       val names=listOf("Durgā Saptaślokī","Siddha Kunjikā Stotram","Devī Kavacham","Kīlaka Stotram","Argalā Stotram")
+       names.forEachIndexed{index,name->
+        Card(Modifier.fillMaxWidth().padding(vertical=6.dp).clickable{selectedStotra=index},shape=RoundedCornerShape(14.dp),colors=CardDefaults.cardColors(containerColor=Panel)){
+         Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically){
+          Text("ॐ",color=Gold,fontSize=24.sp,modifier=Modifier.padding(end=14.dp))
+          Column(Modifier.weight(1f)){Text(name,color=Ink,fontSize=16.sp,fontWeight=FontWeight.SemiBold);Text(if(language=="fr")"Lire le texte sanskrit" else "Read Sanskrit text",color=Muted,fontSize=12.sp)}
+          Icon(Icons.Default.ChevronRight,null,tint=Gold)
+         }
+        }
+       }
+      }else{
+       val names=listOf("Durgā Saptaślokī","Siddha Kunjikā Stotram","Devī Kavacham","Kīlaka Stotram","Argalā Stotram")
+       Row(verticalAlignment=Alignment.CenterVertically){IconButton(onClick={selectedStotra=-1}){Icon(Icons.Default.ArrowBack,null,tint=Gold)};Text(names[selectedStotra],color=Gold,fontSize=20.sp,fontWeight=FontWeight.Bold)}
+       if(selectedStotra==0){
+        StotraVerse("शिव उवाच ।","śiva uvāca |")
+        StotraVerse("देवि त्वं भक्तसुलभे सर्वकार्यविधायिनि । कलौ हि कार्यसिद्ध्यर्थमुपायं ब्रूहि यत्नतः ॥","devī tvaṃ bhaktasulabhe sarvakāryavidhāyinī | kalau hi kāryasiddhyarthamupāyaṃ brūhi yatnataḥ ||")
+        StotraVerse("देव्युवाच । शृणु देव प्रवक्ष्यामि कलौ सर्वेष्टसाधनम् । मया तवैव स्नेहेनाप्यम्बास्तुतिः प्रकाश्यते ॥","devyuvāca | śṛṇu deva pravakṣyāmi kalau sarveṣṭasādhanam | mayā tavaiva snehēnāpyambāstutiḥ prakāśyate ||")
+        StotraVerse("अस्य श्रीदुर्गासप्तश्लोकीस्तोत्रमन्त्रस्य नारायण ऋषिः । अनुष्टुप् छन्दः श्रीमहाकालीमहालक्ष्मीमहासरस्वत्यो देवताः । श्रीदुर्गाप्रीत्यर्थं सप्तश्लोकीदुर्गापाठे विनियोगः ॥","asya śrīdurgāsaptaślōkīstōtramantrasya nārāyaṇa ṛṣiḥ | anuṣṭup chandaḥ śrīmahākālīmahālakṣmīmahāsarasvatyo devatāḥ | śrīdurgāprītyarthaṃ saptaślōkīdurgāpāṭhe viniyogaḥ ||")
+        StotraVerse("ज्ञानिनामपि चेतांसि देवी भगवती हि सा । बलादाकृष्य मोहाय महामाया प्रयच्छति ॥ १ ॥","jñānināmapi cetāṃsi devī bhagavatī hi sā | balādākṛṣya mohāya mahāmāyā prayacchati || 1 ||")
+        StotraVerse("दुर्गे स्मृता हरसि भीतिमशेषजन्तोः । स्वस्थैः स्मृता मतिमतीव शुभां ददासि । दारिद्र्यदुःखभयहारिणि का त्वदन्या सर्वोपकारकरणाय सदाऽऽर्द्रचित्ता ॥ २ ॥","durge smṛtā harasi bhītim aśeṣajantoḥ | svasthaiḥ smṛtā matimatīva śubhāṃ dadāsi | dāridryaduḥkhabhayahāriṇi kā tvadanyā sarvopakārakaraṇāya sadārdra-cittā || 2 ||")
+        StotraVerse("सर्वमङ्गलमाङ्गल्ये शिवे सर्वार्थसाधिके । शरण्ये त्र्यम्बके गौरि नारायणि नमोऽस्तु ते ॥ ३ ॥","sarvamaṅgalamāṅgalye śive sarvārthasādhike | śaraṇye tryambake gauri nārāyaṇi namo'stu te || 3 ||")
+        StotraVerse("शरणागतदीनार्तपरित्राणपरायणे । सर्वस्यार्तिहरे देवि नारायणि नमोऽस्तु ते ॥ ४ ॥","śaraṇāgatadīnārtaparitrāṇaparāyaṇe | sarvasyārtihare devi nārāyaṇi namo'stu te || 4 ||")
+        StotraVerse("सर्वस्वरूपे सर्वेशे सर्वशक्तिसमन्विते । भयॆभ्यस्त्राहि नो देवि दुर्गे देवि नमोऽस्तु ते ॥ ५ ॥","sarvasvarūpe sarveśe sarvaśaktisamanvite | bhayebhyas trāhi no devi durge devi namo'stu te || 5 ||")
+        StotraVerse("रोगानशेषानपहंसि तुष्टा रुष्टा तु कामान् सकलानभीष्टान् । त्वामाश्रितानां न विपन्नराणां त्वामाश्रिता ह्याश्रयतां प्रयान्ति ॥ ६ ॥","rogānaśeṣānapahaṃsi tuṣṭā ruṣṭā tu kāmān sakalānabhīṣṭān | tvāmāśritānāṃ na vipannarāṇāṃ tvāmāśritā hyāśrayatāṃ prayānti || 6 ||")
+        StotraVerse("सर्वाबाधाप्रशमनं त्रैलोक्यस्याखिलेश्वरि । एवमेव त्वया कार्यमस्मद्वैरिविनाशनम् ॥ ७ ॥","sarvabādhāpraśamanaṃ trailokyasyākhileśvari | evameva tvayā kāryamasmadvairivināśanam || 7 ||")
+        StotraVerse("इति श्रीदुर्गासप्तश्लोकी सम्पूर्णा ।","iti śrīdurgāsaptaślōkī sampūrṇā |")
+       }else{
+        InfoCard("Texte en préparation","Je n'affiche pas de version abrégée ou reconstruite. Cette page attend le texte intégral et sa translittération IAST vérifiée.")
+       }
+      }
+     }
     }
    }
    }
   }
+ }
+}
+@Composable private fun StotraVerse(devanagari:String,iast:String){
+ Column(Modifier.fillMaxWidth().padding(vertical=9.dp)){
+  Text(devanagari,color=Ink,fontSize=20.sp,lineHeight=31.sp)
+  Text(iast,color=GoldSoft,fontSize=13.sp,lineHeight=21.sp,modifier=Modifier.padding(top=3.dp))
+  Divider(color=GoldSoft.copy(alpha=.28f),modifier=Modifier.padding(top=9.dp))
  }
 }
 @Composable private fun Heading(title:String,subtitle:String){Text(title,fontSize=24.sp,fontWeight=FontWeight.Bold,color=Ink);Text(subtitle,fontSize=13.sp,color=Muted,modifier=Modifier.padding(top=4.dp,bottom=15.dp))}
