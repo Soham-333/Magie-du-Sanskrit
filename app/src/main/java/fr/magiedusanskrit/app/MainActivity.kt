@@ -168,8 +168,7 @@ class MainActivity:ComponentActivity(){
         val normalized=reviewAnswer.trim().lowercase()
         val target=expected.trim().lowercase()
         val isCorrect=normalized==target
-        val isPartial=normalized.isNotEmpty() && target.startsWith(normalized)
-        if(normalized.isNotEmpty())Text(if(isCorrect){if(language=="fr")"Bien joué !" else "Well done!"}else if(isPartial){if(language=="fr")"Continue…" else "Keep going…"}else{if(language=="fr")"Essaie encore" else "Try again"},color=if(isCorrect)Color(0xFF247A4B) else if(isPartial)Color(0xFF8A6A28) else Color(0xFF9A4B3F),fontSize=14.sp,fontWeight=FontWeight.SemiBold,modifier=Modifier.padding(top=8.dp))
+        if(normalized.isNotEmpty())Text(if(isCorrect){if(language=="fr")"Bien joué !" else "Well done!"}else{if(language=="fr")"Essaie encore" else "Try again"},color=if(isCorrect)Color(0xFF247A4B) else Color(0xFF9A4B3F),fontSize=14.sp,fontWeight=FontWeight.SemiBold,modifier=Modifier.padding(top=8.dp))
        }else Text(if(language=="fr")"Prononce à voix haute, puis révèle la solution pour t'autoévaluer." else "Say it aloud, then reveal the answer to self-assess.")
        Button(onClick={reviewRevealed=true},modifier=Modifier.fillMaxWidth()){Text(if(language=="fr")"Révéler la réponse" else "Reveal answer")}}
        else{Text(reviewLetter.glyph+" · "+reviewLetter.roman,fontSize=30.sp,color=Red);Text(if(language=="fr")"Compare ta réponse et évalue-toi." else "Compare your answer and self-assess.")}
