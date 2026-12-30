@@ -91,7 +91,7 @@ class MainActivity:ComponentActivity(){
  val tabs=if(language=="fr")listOf("Découvrir","Écrire","Écouter","Réviser","Progrès")else listOf("Explore","Write","Listen","Review","Progress")
  MaterialTheme(colorScheme=lightColorScheme(primary=Red,secondary=Gold,background=Ivory,surface=Color.White,onSurface=Ink)){
   Scaffold(containerColor=Ivory,topBar={
-   Column(Modifier.fillMaxWidth().background(Dark).padding(horizontal=18.dp,vertical=14.dp)){
+   Column(Modifier.fillMaxWidth().background(Dark).statusBarsPadding().padding(horizontal=18.dp,vertical=14.dp)){
     Row(verticalAlignment=Alignment.CenterVertically){Text("शक्ति",fontSize=28.sp,color=Gold,fontWeight=FontWeight.Bold);Spacer(Modifier.width(10.dp));Column(Modifier.weight(1f)){Text("MAGIE DU SANSKRIT",color=Color.White,fontWeight=FontWeight.Bold,letterSpacing=2.sp);Text("Devanāgarī · apprendre en traçant",color=Color(0xFFE6D9CB),fontSize=11.sp)}}
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End){Text("🇫🇷",Modifier.clickable{language="fr"}.padding(6.dp),color=if(language=="fr")Gold else Color.LightGray);Text("🇬🇧",Modifier.clickable{language="en"}.padding(6.dp),color=if(language=="en")Gold else Color.LightGray)}
    }
