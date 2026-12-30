@@ -25,6 +25,24 @@ jobs:
           mkdir -p app/src/main/res/drawable-nodpi
           python -c "import base64,pathlib; s=pathlib.Path('tools/shakti_portrait.jpg.b64').read_text(); pathlib.Path('app/src/main/res/drawable-nodpi/shakti_portrait.jpg').write_bytes(base64.b64decode(s + ('=' if len(s) % 4 == 3 else ''), validate=False))"
           python -c "from PIL import Image; p='app/src/main/res/drawable-nodpi/shakti_portrait.jpg'; im=Image.open(p); im.verify(); print('Shakti portrait JPEG verified')"
+          python - <<'PY'
+          import base64
+          from pathlib import Path
+          for name in ("durga_tiger", "babaji_meditation"):
+              encoded = Path(f"tools/{name}.webp.b64").read_text().strip()
+              raw = base64.b64decode(encoded, validate=True)
+              target = Path(f"app/src/main/res/drawable-nodpi/{name}_photo.webp")
+              target.write_bytes(raw)
+              print(f"Restored {target}: {len(raw)} bytes")
+          PY
+          python - <<'PY'
+          from PIL import Image
+          for name in ("durga_tiger", "babaji_meditation"):
+              path = f"app/src/main/res/drawable-nodpi/{name}_photo.webp"
+              with Image.open(path) as image:
+                  image.verify()
+              print(f"Verified WebP: {path}")
+          PY
       - run: gradle --no-daemon :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
