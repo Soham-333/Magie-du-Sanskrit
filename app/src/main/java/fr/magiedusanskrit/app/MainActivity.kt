@@ -233,7 +233,10 @@ class MainActivity:ComponentActivity(){
         StotraVerse("इति श्रीरुद्रयामले गौरीतन्त्रे शिवपार्वतीसंवादे कुञ्जिकास्तोत्रं सम्पूर्णम् ।","iti śrīrudrayāmale gaurītantre śivapārvatīsaṃvāde kuñjikāstotraṃ sampūrṇam |")
         Text("Note : des variantes existent selon les recensions. Cette version suit la recension Rudrayāmala–Gaurītantra.",color=Muted,fontSize=11.sp,modifier=Modifier.padding(vertical=12.dp))
        }else{
-        InfoCard("Texte en préparation","Je n'affiche pas de version abrégée ou reconstruite. Cette page attend le texte intégral et sa translittération IAST vérifiée.")
+        val verses=stotraLines(selectedStotra-2)
+        Text(if(language=="fr")"Texte sanskrit · devanāgarī et IAST" else "Sanskrit text · Devanāgarī and IAST",color=Muted,fontSize=12.sp,modifier=Modifier.padding(bottom=8.dp))
+        verses.forEach{verse->StotraVerse(verse.first,verse.second)}
+        Text("Source text: recension du cycle de la Durgā Saptashatī. IAST generated from Devanāgarī.",color=Muted,fontSize=10.sp,modifier=Modifier.padding(vertical=12.dp))
        }
       }
      }
