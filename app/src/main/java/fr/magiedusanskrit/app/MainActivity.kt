@@ -179,7 +179,7 @@ class MainActivity:ComponentActivity(){
      }
      3->{
       Box(Modifier.fillMaxWidth().height(225.dp).clip(RoundedCornerShape(18.dp))){
-       Image(painterResource(id=R.drawable.babaji_meditation),contentDescription="Bābājī en méditation dans l’Himalaya",contentScale=ContentScale.Crop,modifier=Modifier.fillMaxSize())
+       Image(painterResource(id=R.drawable.babaji_meditation_photo),contentDescription="Bābājī en méditation dans l’Himalaya",contentScale=ContentScale.Crop,modifier=Modifier.fillMaxSize())
        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.Transparent,0.48f to Color.Transparent,1f to Dark.copy(alpha=.78f))))
        Column(Modifier.align(Alignment.BottomStart).padding(16.dp)){
         Text(if(language=="fr")"Ton parcours" else "Your progress",fontSize=25.sp,fontWeight=FontWeight.Bold,color=Gold)
@@ -193,7 +193,7 @@ class MainActivity:ComponentActivity(){
      4->{
       if(selectedStotra<0){
        Box(Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(18.dp))){
-        Image(painterResource(id=R.drawable.durga_tiger),contentDescription="Mā Durgā avec son tigre",contentScale=ContentScale.Crop,modifier=Modifier.fillMaxSize())
+        Image(painterResource(id=R.drawable.durga_tiger_photo),contentDescription="Mā Durgā avec son tigre",contentScale=ContentScale.Crop,modifier=Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.Transparent,0.5f to Color.Transparent,1f to Dark.copy(alpha=.78f))))
         Column(Modifier.align(Alignment.BottomStart).padding(16.dp)){
          Text("J’ai Ma...",fontSize=27.sp,fontWeight=FontWeight.Bold,color=Gold)
