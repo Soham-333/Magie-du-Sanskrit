@@ -1,0 +1,125 @@
+package fr.magiedusanskrit.app
+
+import android.os.Bundle
+import android.speech.tts.TextToSpeech
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import java.util.Locale
+
+private val Red=Color(0xFF9D2435)
+private val Dark=Color(0xFF28151B)
+private val Gold=Color(0xFFC49A52)
+private val Ivory=Color(0xFFF7F0E7)
+private val Ink=Color(0xFF211A1C)
+private val Muted=Color(0xFF786D68)
+private data class Letter(val glyph:String,val roman:String,val group:String)
+private val vowels=listOf("अ" to "a","आ" to "ā","इ" to "i","ई" to "ī","उ" to "u","ऊ" to "ū","ऋ" to "ṛ","ॠ" to "ṝ","ऌ" to "ḷ","ए" to "e","ऐ" to "ai","ओ" to "o","औ" to "au","अं" to "aṃ","अः" to "aḥ").map{Letter(it.first,it.second,"Voyelles")}
+private val consonants=listOf(
+ "Gutturales" to listOf("क" to "ka","ख" to "kha","ग" to "ga","घ" to "gha","ङ" to "ṅa"),
+ "Palatales" to listOf("च" to "ca","छ" to "cha","ज" to "ja","झ" to "jha","ञ" to "ña"),
+ "Rétroflexes" to listOf("ट" to "ṭa","ठ" to "ṭha","ड" to "ḍa","ढ" to "ḍha","ण" to "ṇa"),
+ "Dentales" to listOf("त" to "ta","थ" to "tha","द" to "da","ध" to "dha","न" to "na"),
+ "Labiales" to listOf("प" to "pa","फ" to "pha","ब" to "ba","भ" to "bha","म" to "ma"),
+ "Autres" to listOf("य" to "ya","र" to "ra","ल" to "la","व" to "va","श" to "śa","ष" to "ṣa","स" to "sa","ह" to "ha")
+).flatMap{g->g.second.map{Letter(it.first,it.second,g.first)}}
+private val allLetters=vowels+consonants
+private enum class Mode(val fr:String,val en:String){WATERMARK("Filigrane","Watermark"),DOTTED("Pointillés","Dotted"),FREE("Libre","Free"),REVEAL("Révélation","Reveal")}
+
+class MainActivity:ComponentActivity(){
+ private var tts:TextToSpeech?=null
+ override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState)
+  tts=TextToSpeech(this){status->if(status==TextToSpeech.SUCCESS)tts?.setLanguage(Locale.forLanguageTag("hi-IN"))}
+  window.statusBarColor=android.graphics.Color.rgb(40,21,27)
+  window.navigationBarColor=android.graphics.Color.rgb(40,21,27)
+  setContent{App(onSpeak={sound->tts?.speak(sound,TextToSpeech.QUEUE_FLUSH,null,"shakti")})}
+ }
+ override fun onDestroy(){tts?.shutdown();super.onDestroy()}
+}
+
+@Composable private fun App(onSpeak:(String)->Unit){
+ var language by remember{mutableStateOf("fr")}
+ var tab by remember{mutableIntStateOf(0)}
+ var selected by remember{mutableStateOf(vowels.first())}
+ var consonantTab by remember{mutableStateOf(false)}
+ var mode by remember{mutableStateOf(Mode.WATERMARK)}
+ var revealed by remember{mutableStateOf(false)}
+ val strokes=remember{mutableStateListOf<List<Offset>>()}
+ var practiced by remember{mutableIntStateOf(0)}
+ val tabs=if(language=="fr")listOf("Découvrir","Écrire","Écouter","Progrès")else listOf("Explore","Write","Listen","Progress")
+ MaterialTheme(colorScheme=lightColorScheme(primary=Red,secondary=Gold,background=Ivory,surface=Color.White,onSurface=Ink)){
+  Scaffold(containerColor=Ivory,topBar={
+   Column(Modifier.fillMaxWidth().background(Dark).padding(horizontal=18.dp,vertical=14.dp)){
+    Row(verticalAlignment=Alignment.CenterVertically){Text("शक्ति",fontSize=28.sp,color=Gold,fontWeight=FontWeight.Bold);Spacer(Modifier.width(10.dp));Column(Modifier.weight(1f)){Text("MAGIE DU SANSKRIT",color=Color.White,fontWeight=FontWeight.Bold,letterSpacing=2.sp);Text("Devanāgarī · apprendre en traçant",color=Color(0xFFE6D9CB),fontSize=11.sp)}}
+    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End){Text("🇫🇷",Modifier.clickable{language="fr"}.padding(6.dp),color=if(language=="fr")Gold else Color.LightGray);Text("🇬🇧",Modifier.clickable{language="en"}.padding(6.dp),color=if(language=="en")Gold else Color.LightGray)}
+   }
+  },bottomBar={NavigationBar(containerColor=Dark){tabs.forEachIndexed{index,label->NavigationBarItem(selected=tab==index,onClick={tab=index},icon={Icon(when(index){0->Icons.Default.AutoStories;1->Icons.Default.Create;2->Icons.Default.Headphones;else->Icons.Default.BarChart},null)},label={Text(label,fontSize=10.sp)},colors=NavigationBarItemDefaults.colors(selectedIconColor=Gold,selectedTextColor=Gold,unselectedIconColor=Color.LightGray,unselectedTextColor=Color.LightGray,indicatorColor=Red))}}}){
+   Column(Modifier.fillMaxSize().padding(it).padding(16.dp).verticalScroll(rememberScrollState())){
+    when(tab){
+     0->{
+      Heading(if(language=="fr")"Explorer le devanāgarī" else "Explore Devanāgarī",if(language=="fr")"Des premiers signes à la lecture." else "From first signs to reading.")
+      Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){FilterChip(selected=!consonantTab,onClick={consonantTab=false},label={Text(if(language=="fr")"Voyelles" else "Vowels")});FilterChip(selected=consonantTab,onClick={consonantTab=true},label={Text(if(language=="fr")"Consonnes" else "Consonants")})}
+      val letters=if(consonantTab)consonants else vowels
+      LazyVerticalGrid(columns=GridCells.Fixed(4),modifier=Modifier.fillMaxWidth().height(((letters.size+3)/4*82).dp),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){items(letters){letter->Card(onClick={selected=letter;tab=1},colors=CardDefaults.cardColors(containerColor=if(selected==letter)Red else Color.White)){Column(Modifier.fillMaxWidth().padding(8.dp),horizontalAlignment=Alignment.CenterHorizontally){Text(letter.glyph,fontSize=30.sp,color=if(selected==letter)Color.White else Red);Text(letter.roman,fontSize=12.sp,color=if(selected==letter)Color.White else Muted)}}}}
+      InfoCard("À retenir","Les voyelles longues (ā, ī, ū) se distinguent des brèves par leur durée.")
+     }
+     1->{
+      Heading(if(language=="fr")"Atelier d’écriture" else "Writing studio",if(language=="fr")"Trace les caractères avec ton doigt." else "Trace each character with your finger.")
+      Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){Mode.values().forEach{m->FilterChip(selected=mode==m,onClick={mode=m;revealed=false},label={Text(if(language=="fr")m.fr else m.en,fontSize=10.sp)})}}
+      Text(selected.glyph+"   ·   "+selected.roman,fontSize=34.sp,color=Red,fontWeight=FontWeight.Bold)
+      Canvas(Modifier.fillMaxWidth().height(300.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xFFFFFDF9)).pointerInput(mode,selected){detectDragGestures(onDragStart={point->strokes.add(listOf(point))},onDrag={change,_->change.consume();if(strokes.isNotEmpty())strokes[strokes.lastIndex]=strokes.last()+change.position})}){
+       val paint=android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply{color=android.graphics.Color.argb(55,157,36,53);textAlign=android.graphics.Paint.Align.CENTER;textSize=size.height*.58f;style=if(mode==Mode.DOTTED)android.graphics.Paint.Style.STROKE else android.graphics.Paint.Style.FILL;pathEffect=if(mode==Mode.DOTTED)android.graphics.DashPathEffect(floatArrayOf(5f,7f),0f)else null}
+       if(mode!=Mode.FREE&&(mode!=Mode.REVEAL||revealed))drawContext.canvas.nativeCanvas.drawText(selected.glyph,size.width/2,size.height*.68f,paint)
+       drawLine(Gold.copy(alpha=.35f),Offset(12f,size.height*.8f),Offset(size.width-12f,size.height*.8f))
+       strokes.forEach{points->if(points.size>1){val path=Path().apply{moveTo(points.first().x,points.first().y);points.drop(1).forEach{lineTo(it.x,it.y)}};drawPath(path,Red,style=Stroke(width=5f))}else if(points.isNotEmpty())drawCircle(Red,3f,points.first())}
+      }
+      Row(horizontalArrangement=Arrangement.spacedBy(7.dp)){OutlinedButton(onClick={if(strokes.isNotEmpty())strokes.removeAt(strokes.lastIndex)}){Text(if(language=="fr")"Annuler" else "Undo")};OutlinedButton(onClick={strokes.clear();revealed=false}){Text(if(language=="fr")"Effacer" else "Clear")};Button(onClick={revealed=true}){Text(if(language=="fr")"Révéler" else "Reveal")}}
+      if(revealed)InfoCard(if(language=="fr")"Comparer" else "Compare",selected.glyph+" · "+selected.roman)
+      Button(onClick={practiced++;strokes.clear();revealed=false;selected=allLetters[(allLetters.indexOf(selected)+1)%allLetters.size]},modifier=Modifier.fillMaxWidth()){Text(if(language=="fr")"Caractère suivant" else "Next character")}
+     }
+     2->{
+      Heading("Śakti · शक्ति",if(language=="fr")"Écoute le caractère sélectionné." else "Listen to the selected character.")
+      InfoCard(if(language=="fr")"Voix Android" else "Android voice","La voix dépend des langues et voix installées sur ton appareil. Hindi peut servir de solution de repli.")
+      Text(selected.glyph,fontSize=90.sp,color=Red,modifier=Modifier.fillMaxWidth(),textAlign=TextAlign.Center)
+      Text(selected.roman,color=Muted,modifier=Modifier.fillMaxWidth(),textAlign=TextAlign.Center)
+      Button(onClick={onSpeak(selected.glyph)},modifier=Modifier.fillMaxWidth()){Icon(Icons.Default.PlayArrow,null);Text(if(language=="fr")"Écouter" else "Listen")}
+     }
+     else->{
+      Heading(if(language=="fr")"Ton parcours" else "Your progress",if(language=="fr")"Chaque caractère compte." else "Every character counts.")
+      InfoCard(if(language=="fr")"Caractères travaillés" else "Characters practised",practiced.toString())
+      InfoCard("Version","0.1 · prototype initial")
+      Text(if(language=="fr")"La progression et les exercices seront enrichis dans les prochaines versions." else "Progress and exercises will be expanded in future versions.",color=Muted)
+     }
+    }
+   }
+  }
+ }
+}
+@Composable private fun Heading(title:String,subtitle:String){Text(title,fontSize=24.sp,fontWeight=FontWeight.Bold,color=Dark);Text(subtitle,fontSize=13.sp,color=Muted,modifier=Modifier.padding(top=4.dp,bottom=15.dp))}
+@Composable private fun InfoCard(title:String,body:String){Card(Modifier.fillMaxWidth().padding(vertical=7.dp),colors=CardDefaults.cardColors(containerColor=Color.White)){Column(Modifier.padding(15.dp)){Text(title,color=Gold,fontSize=11.sp,fontWeight=FontWeight.Bold);Text(body,color=Ink,fontSize=14.sp,modifier=Modifier.padding(top=4.dp))}}}
