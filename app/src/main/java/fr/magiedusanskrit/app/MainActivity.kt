@@ -110,7 +110,7 @@ class MainActivity:ComponentActivity(){
      Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End){Text("🇫🇷",Modifier.clickable{language="fr"}.padding(5.dp),color=if(language=="fr")Gold else Muted);Text("🇬🇧",Modifier.clickable{language="en"}.padding(5.dp),color=if(language=="en")Gold else Muted)}
      Text("शक्ति",fontSize=29.sp,color=Gold,fontWeight=FontWeight.Bold)
      Text("MAGIE DU SANSKRIT",color=Ink,fontWeight=FontWeight.Bold,letterSpacing=1.1.sp,fontSize=12.sp,textAlign=TextAlign.Center,modifier=Modifier.padding(top=3.dp))
-     Text("Devanāgarī · apprendre en traçant",color=Muted,fontSize=9.sp,textAlign=TextAlign.Center,modifier=Modifier.padding(top=8.dp))
+     Text("योगश्चित्तवृत्तिनिरोधः ॥१.२॥",color=Gold,fontSize=13.sp,fontWeight=FontWeight.Medium,textAlign=TextAlign.Center,modifier=Modifier.padding(top=8.dp))
      Text("—  ॐ  —",color=Gold,fontSize=17.sp,modifier=Modifier.padding(top=4.dp))
     }
     Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(1.dp).background(Gold))
