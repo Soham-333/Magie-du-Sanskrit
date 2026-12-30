@@ -179,7 +179,8 @@ class MainActivity:ComponentActivity(){
      }
      3->{
        Heading(if(language=="fr")"Ton parcours" else "Your progress",if(language=="fr")"Chaque caractère compte." else "Every character counts.")
-       Image(painterResource(id=R.drawable.babaji_meditation_photo),contentDescription="Bābājī en méditation dans l’Himalaya",contentScale=ContentScale.Crop,modifier=Modifier.fillMaxWidth().height(205.dp).clip(RoundedCornerShape(18.dp)))
+       val babajiPainter=painterResource(id=R.drawable.babaji_meditation_photo)
+       Image(babajiPainter,contentDescription="Bābājī en méditation dans l’Himalaya",contentScale=ContentScale.Fit,modifier=Modifier.fillMaxWidth().aspectRatio(babajiPainter.intrinsicSize.width/babajiPainter.intrinsicSize.height).clip(RoundedCornerShape(18.dp)))
        InfoCard(if(language=="fr")"Caractères travaillés" else "Characters practised",practiced.toString())
        InfoCard("Version","0.5.11 · interface harmonisée")
        Text(if(language=="fr")"La progression et les exercices seront enrichis dans les prochaines versions." else "Progress and exercises will be expanded in future versions.",color=Muted)
@@ -187,7 +188,8 @@ class MainActivity:ComponentActivity(){
      4->{
       if(selectedStotra<0){
         Heading("Jai Ma",if(language=="fr")"Textes traditionnels de la Durgā Saptashatī." else "Traditional texts from the Durgā Saptashatī.")
-        Image(painterResource(id=R.drawable.durga_tiger_photo),contentDescription="Mā Durgā avec son tigre",contentScale=ContentScale.Crop,modifier=Modifier.fillMaxWidth().height(205.dp).clip(RoundedCornerShape(18.dp)))
+        val durgaPainter=painterResource(id=R.drawable.durga_tiger_photo)
+        Image(durgaPainter,contentDescription="Mā Durgā avec son tigre",contentScale=ContentScale.Fit,modifier=Modifier.fillMaxWidth().aspectRatio(durgaPainter.intrinsicSize.width/durgaPainter.intrinsicSize.height).clip(RoundedCornerShape(18.dp)))
         val names=listOf("Durgā Saptaślokī","Siddha Kunjikā Stotram","Devī Kavacham","Kīlaka Stotram","Argalā Stotram")
        names.forEachIndexed{index,name->
         Card(Modifier.fillMaxWidth().padding(vertical=6.dp).clickable{selectedStotra=index},shape=RoundedCornerShape(14.dp),colors=CardDefaults.cardColors(containerColor=Panel)){
