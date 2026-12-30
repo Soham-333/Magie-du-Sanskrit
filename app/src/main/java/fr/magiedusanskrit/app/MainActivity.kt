@@ -54,7 +54,7 @@ private val consonants=listOf(
  "Autres" to listOf("य" to "ya","र" to "ra","ल" to "la","व" to "va","श" to "śa","ष" to "ṣa","स" to "sa","ह" to "ha")
 ).flatMap{g->g.second.map{Letter(it.first,it.second,g.first)}}
 private val allLetters=vowels+consonants
-private enum class Mode(val fr:String,val en:String){WATERMARK("Filigrane","Watermark"),DOTTED("Pointillés","Dotted"),FREE("Libre","Free"),REVEAL("Révélation","Reveal")}
+private enum class Mode(val fr:String,val en:String){WATERMARK("Filigrane","Watermark"),DOTTED("Pointillés","Dotted"),STEPS("Étapes guidées","Guided steps"),FREE("Libre","Free"),REVEAL("Révélation","Reveal")}
 
 class MainActivity:ComponentActivity(){
  private var tts:TextToSpeech?=null
@@ -79,6 +79,7 @@ class MainActivity:ComponentActivity(){
  var reviewIndex by remember{mutableIntStateOf(0)}
  var reviewMode by remember{mutableStateOf("glyph")}
  var reviewAnswer by remember{mutableStateOf("")}
+ var reviewDirection by remember{mutableStateOf("write")}
  var reviewRevealed by remember{mutableStateOf(false)}
  val reviewLetter=allLetters[reviewIndex%allLetters.size]
  val tabs=if(language=="fr")listOf("Découvrir","Écrire","Écouter","Réviser","Progrès")else listOf("Explore","Write","Listen","Review","Progress")
@@ -101,7 +102,7 @@ class MainActivity:ComponentActivity(){
      }
      1->{
       Heading(if(language=="fr")"Atelier d’écriture" else "Writing studio",if(language=="fr")"Trace les caractères avec ton doigt." else "Trace each character with your finger.")
-      Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){Mode.values().forEach{m->FilterChip(selected=mode==m,onClick={mode=m;revealed=false},label={Text(if(language=="fr")m.fr else m.en,fontSize=10.sp)})}}
+      Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(5.dp)){Mode.values().forEach{m->FilterChip(selected=mode==m,onClick={mode=m;revealed=false},label={Text(if(language=="fr")m.fr else m.en,fontSize=10.sp)})}}
       Text(selected.glyph+"   ·   "+selected.roman,fontSize=34.sp,color=Red,fontWeight=FontWeight.Bold)
       Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){allLetters.forEach{letter->FilterChip(selected=letter==selected,onClick={selected=letter;strokes.clear();revealed=false},label={Text(letter.glyph+" "+letter.roman,fontSize=12.sp)})}}
       Canvas(Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xFFFFFDF9)).pointerInput(mode,selected){detectDragGestures(onDragStart={point->strokes.add(listOf(point))},onDrag={change,_->change.consume();if(strokes.isNotEmpty())strokes[strokes.lastIndex]=strokes.last()+change.position})}){
@@ -117,13 +118,14 @@ class MainActivity:ComponentActivity(){
      2->{
       Heading("Śakti · शक्ति",if(language=="fr")"Écoute le caractère sélectionné." else "Listen to the selected character.")
       InfoCard(if(language=="fr")"Voix Android" else "Android voice","La voix dépend des langues et voix installées sur ton appareil. Hindi peut servir de solution de repli.")
+      Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){allLetters.forEach{letter->FilterChip(selected=letter==selected,onClick={selected=letter},label={Text(letter.glyph+" "+letter.roman,fontSize=11.sp)})}}
       Text(selected.glyph,fontSize=90.sp,color=Red,modifier=Modifier.fillMaxWidth(),textAlign=TextAlign.Center)
       Text(selected.roman,color=Muted,modifier=Modifier.fillMaxWidth(),textAlign=TextAlign.Center)
       Button(onClick={onSpeak(selected.glyph)},modifier=Modifier.fillMaxWidth()){Icon(Icons.Default.PlayArrow,null);Text(if(language=="fr")"Écouter" else "Listen")}
      }
      3->{
       Heading(if(language=="fr")"Réviser à l’aveugle" else "Blind review",if(language=="fr")"Retrouve la lettre sans regarder la solution." else "Recall the letter without seeing the answer.")
-      Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){listOf("glyph","roman","sound").forEach{m->FilterChip(selected=reviewMode==m,onClick={reviewMode=m;reviewRevealed=false;reviewAnswer=""},label={Text(when(m){"glyph"->"देवनागरी";"roman"->"IAST";else->if(language=="fr")"Son" else "Sound"})})}}
+      Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){listOf("glyph","roman","sound").forEach{m->FilterChip(selected=reviewMode==m,onClick={reviewMode=m;reviewRevealed=false;reviewAnswer=""},label={Text(when(m){"glyph"->"देवनागरी";"roman"->"IAST";else->if(language=="fr")"Son" else "Sound"})})}}
       Card(Modifier.fillMaxWidth().padding(vertical=10.dp),colors=CardDefaults.cardColors(containerColor=Color.White)){Column(Modifier.fillMaxWidth().padding(20.dp),horizontalAlignment=Alignment.CenterHorizontally){
        Text(if(reviewMode=="glyph")reviewLetter.glyph else if(reviewMode=="roman")reviewLetter.roman else "♫",fontSize=if(reviewMode=="glyph")72.sp else 42.sp,color=Red)
        if(reviewMode=="sound")Button(onClick={onSpeak(reviewLetter.glyph)}){Icon(Icons.Default.PlayArrow,null);Text(if(language=="fr")"Écouter le son" else "Play sound")}
