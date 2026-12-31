@@ -181,48 +181,23 @@ def fetch_hume_mandukya() -> dict[int, str]:
     url = "https://www.unitiveknowledge.org/library/texts/mandukya-hume/mandukya"
     soup = parse_wikisource_html(url)
     root = soup.select_one("main") or soup.select_one("article") or soup
-    lines = [re.sub(r"\s+", " ", line).strip() for line in root.get_text("\n", strip=True).splitlines()]
+    text = re.sub(r"\s+", " ", root.get_text(" ", strip=True))
     found: dict[int, str] = {}
-    current: int | None = None
-    buffer: list[str] = []
-
-    def store() -> None:
-        nonlocal buffer, current
-        if current is not None:
-            passage = " ".join(buffer).strip()
-            if passage:
-                found[current] = passage
-        buffer = []
-
-    marker_pattern = re.compile(r"^(\d{1,2})\.\s+\1$")
-    heading_prefixes = (
-        "The mystic symbolism of the word",
-        "(a) identified with",
-        "(b) representing in its phonetic",
-        "Copy link to verse",
-    )
-    for line in lines:
-        marker = marker_pattern.match(line)
-        if marker:
-            store()
-            candidate = int(marker.group(1))
-            current = candidate if 1 <= candidate <= 12 else None
-            continue
-        if current is None or not line:
-            continue
-        if line == f"Copy link to verse {current}":
-            store()
-            current = None
-            continue
-        if any(line.startswith(prefix) for prefix in heading_prefixes):
-            continue
-        # The site may split one passage over several HTML blocks; join them as one
-        # translation while keeping every passage number anchored to its own marker.
-        buffer.append(line)
-    store()
-    if set(found) != set(range(1, 13)):
-        missing = sorted(set(range(1, 13)) - set(found))
-        raise RuntimeError(f"Hume Mandukya extraction incomplete; missing numbered passages: {missing}")
+    for number in range(1, 13):
+        # The reader marks each passage with "n. n" followed by "Copy link to verse n".
+        marker = re.search(rf"(?<!\d){number}\.\s+{number}(?=\s)", text)
+        if not marker:
+            raise RuntimeError(f"Hume Mandukya source marker {number}. {number} was not found")
+        ending = re.search(rf"Copy link to verse {number}\b", text[marker.end():], re.I)
+        if not ending:
+            raise RuntimeError(f"Hume Mandukya passage {number} has no closing anchor")
+        passage = text[marker.end():marker.end() + ending.start()].strip()
+        passage = re.sub(r"^The mystic symbolism of the word ['’]Om['’]:\s*\(a\)[^.]*\.\s*", "", passage, flags=re.I)
+        passage = re.sub(r"^\(b\)\s*representing in its phonetic elements the four states of the Self\s*", "", passage, flags=re.I)
+        passage = re.sub(r"\s+", " ", passage).strip()
+        if not passage:
+            raise RuntimeError(f"Hume Mandukya passage {number} parsed as empty")
+        found[number] = passage
     return found
 
 def parse_js_array(source: str, key: str) -> list:
