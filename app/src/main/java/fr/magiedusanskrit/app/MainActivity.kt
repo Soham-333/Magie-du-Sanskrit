@@ -103,7 +103,7 @@ class MainActivity:ComponentActivity(){
  var reviewDirection by remember{mutableStateOf("write")}
  var reviewRevealed by remember{mutableStateOf(false)}
  val reviewLetter=allLetters[reviewIndex%allLetters.size]
- val tabs=if(language=="fr")listOf("Accueil","Bhagavad Gītā","Jai Ma","Mantra","Darshan")else listOf("Home","Bhagavad Gītā","Jai Ma","Mantra","Darshan")
+ val tabs=if(language=="fr")listOf("Accueil","Textes","Jai Ma","Mantra","Darshan")else listOf("Home","Texts","Jai Ma","Mantra","Darshan")
  MaterialTheme(colorScheme=darkColorScheme(primary=Red,secondary=Gold,background=Ivory,surface=Panel,onSurface=Ink)){
   Scaffold(containerColor=Ivory,topBar={
    Box(Modifier.fillMaxWidth().height(220.dp).background(Dark).statusBarsPadding()){
@@ -250,14 +250,14 @@ class MainActivity:ComponentActivity(){
 @Composable private fun TraditionalNavMark(index:Int){
  Box(Modifier.size(28.dp),contentAlignment=Alignment.Center){
   if(index==1){
-   Text("ॐ",color=Gold,fontSize=22.sp,fontWeight=FontWeight.Medium,
-    lineHeight=26.sp,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth())
+   Text("ॐ",color=Gold,fontSize=19.sp,fontWeight=FontWeight.Normal,
+    lineHeight=28.sp,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth())
   }else{
    Canvas(Modifier.size(27.dp)){
     val w=size.width
     val h=size.height
     val g=Gold
-    val stroke=Stroke(width=1.55.dp.toPx(),cap=androidx.compose.ui.graphics.StrokeCap.Round,join=androidx.compose.ui.graphics.StrokeJoin.Round)
+    val stroke=Stroke(width=1.15.dp.toPx(),cap=androidx.compose.ui.graphics.StrokeCap.Round,join=androidx.compose.ui.graphics.StrokeJoin.Round)
     when(index){
      0->{ // lotus shrine: symmetrical petals and central flame
       val lotus=Path().apply{
@@ -271,8 +271,8 @@ class MainActivity:ComponentActivity(){
        cubicTo(w*.62f,h*.29f,w*.65f,h*.49f,w*.5f,h*.66f)
       }
       drawPath(lotus,g,style=stroke)
-      drawLine(g,Offset(w*.2f,h*.86f),Offset(w*.8f,h*.86f),1.5.dp.toPx())
-      drawLine(g,Offset(w*.31f,h*.93f),Offset(w*.69f,h*.93f),1.dp.toPx())
+      drawLine(g,Offset(w*.2f,h*.86f),Offset(w*.8f,h*.86f),1.15.dp.toPx())
+      drawLine(g,Offset(w*.31f,h*.93f),Offset(w*.69f,h*.93f),.8.dp.toPx())
      }
      2->{ // trishula with central bindu and damaru hint
       val p=Path().apply{
@@ -282,8 +282,8 @@ class MainActivity:ComponentActivity(){
        moveTo(w*.5f,h*.34f);lineTo(w*.5f,h*.08f)
       }
       drawPath(p,g,style=stroke)
-      drawCircle(g,radius=1.8.dp.toPx(),center=Offset(w*.5f,h*.57f))
-      drawLine(g,Offset(w*.37f,h*.94f),Offset(w*.63f,h*.94f),1.4.dp.toPx())
+      drawCircle(g,radius=1.35.dp.toPx(),center=Offset(w*.5f,h*.57f))
+      drawLine(g,Offset(w*.37f,h*.94f),Offset(w*.63f,h*.94f),1.05.dp.toPx())
      }
      3->{ // japa mala, individual beads and tassel
       drawCircle(g,radius=w*.34f,center=Offset(w*.5f,h*.43f),style=stroke)
@@ -291,10 +291,10 @@ class MainActivity:ComponentActivity(){
        val a=(i*20f-90f)*Math.PI/180.0
        val x=w*.5f+w*.34f*kotlin.math.cos(a).toFloat()
        val y=h*.43f+w*.34f*kotlin.math.sin(a).toFloat()
-       drawCircle(g,radius=1.05.dp.toPx(),center=Offset(x,y))
+       drawCircle(g,radius=.75.dp.toPx(),center=Offset(x,y))
       }
-      drawLine(g,Offset(w*.5f,h*.77f),Offset(w*.5f,h*.88f),1.4.dp.toPx())
-      drawCircle(g,radius=1.7.dp.toPx(),center=Offset(w*.5f,h*.92f))
+      drawLine(g,Offset(w*.5f,h*.77f),Offset(w*.5f,h*.88f),1.05.dp.toPx())
+      drawCircle(g,radius=1.25.dp.toPx(),center=Offset(w*.5f,h*.92f))
      }
      else->{ // darshan: ornate eye inside a lotus-shaped almond
       val eye=Path().apply{
