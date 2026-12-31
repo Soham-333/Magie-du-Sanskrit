@@ -159,10 +159,16 @@ def fetch_muller_katha() -> dict[tuple[int, int], str]:
                 continue
             stop = matches[j + 1].start() if j + 1 < len(matches) else len(section)
             passage = section[match.end():stop]
+            # Wikisource appends translator's explanatory prose, cross-references,
+            # and footnote blocks to the verse text. Keep the translated mantra
+            # itself: remove footnote tails, parenthetical editorial glosses,
+            # and superscript reference markers before storing it.
+            passage = re.split(r"\s*[↑†‡]\s*", passage, maxsplit=1)[0]
+            passage = re.sub(r"\([^)]*\)", "", passage)
+            passage = re.sub(r"\[[^\]]*\]", "", passage)
             passage = re.sub(r"\s+", " ", passage).strip(" \t\r\n:;—–-")
-            # Remove remnants of page footnote markers and editorial link labels.
-            passage = re.sub(r"\[\d+\]", "", passage).strip()
-            if passage:
+            passage = re.sub(r"\s+([,.;:!?])", r"\1", passage)
+            if passage and len(passage) < 1800:
                 passages[number] = passage
         # Max Müller numbers the final three passages of the third vallī as 18–20;
         # the Sanskrit source numbers these same passages as 15–17.
