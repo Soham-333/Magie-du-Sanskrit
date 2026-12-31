@@ -93,7 +93,9 @@ def fetch_upanishad(work: str, count: int) -> list[dict]:
 def parse_wikisource_html(url: str) -> BeautifulSoup:
     html = get_text(url)
     soup = BeautifulSoup(html, "html.parser")
-    for node in soup.select("sup, .reference, .mw-editsection, .ws-noexport"):
+    # Keep .ws-noexport nodes: Wikisource uses some of them for editorial
+    # section labels (including the Vallī headings needed by the Katha parser).
+    for node in soup.select("sup, .reference, .mw-editsection"):
         node.decompose()
     return soup
 
