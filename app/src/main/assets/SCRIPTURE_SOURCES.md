@@ -15,7 +15,7 @@ Les corpus sont générés hors ligne pendant la compilation et embarqués dans 
 ## Māṇḍūkya Upaniṣad
 
 - Sanskrit et IAST : dépôt `vedicscriptures/upanishads`, 12 mantras.
-- Français et anglais : traductions originales Chidakasha établies à partir du sanskrit ; la formulation anglaise a été comparée à la traduction de Robert Ernest Hume (1921).
+- Français et anglais : traductions originales Chidakasha établies à partir des douze mantras sanskrits.
 - Licence de la source numérique : GPL-3.0 ; fichier de licence inclus dans les ressources de l'application.
 
 ## Kaṭha Upaniṣad
