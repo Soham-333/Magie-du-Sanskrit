@@ -106,15 +106,15 @@ class MainActivity:ComponentActivity(){
  val tabs=if(language=="fr")listOf("Découvrir","Progrès","Jai Ma","Mantra","Darshan")else listOf("Explore","Progress","Jai Ma","Mantra","Darshan")
  MaterialTheme(colorScheme=darkColorScheme(primary=Red,secondary=Gold,background=Ivory,surface=Panel,onSurface=Ink)){
   Scaffold(containerColor=Ivory,topBar={
-   Box(Modifier.fillMaxWidth().height(136.dp).background(Dark).statusBarsPadding()){
+   Box(Modifier.fillMaxWidth().height(176.dp).background(Dark).statusBarsPadding()){
     Image(painterResource(id=R.drawable.shakti_portrait),contentDescription="Śakti",contentScale=ContentScale.Crop,alignment=Alignment.TopCenter,modifier=Modifier.fillMaxHeight().width(150.dp).align(Alignment.CenterStart))
     Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to Color.Transparent,0.28f to Dark.copy(alpha=.35f),0.48f to Dark,1f to Dark)))
     Column(Modifier.align(Alignment.CenterEnd).fillMaxWidth(.72f).padding(end=10.dp),horizontalAlignment=Alignment.CenterHorizontally){
      Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End){Text("🇫🇷",Modifier.clickable{language="fr"}.padding(5.dp),color=if(language=="fr")Gold else Muted);Text("🇬🇧",Modifier.clickable{language="en"}.padding(5.dp),color=if(language=="en")Gold else Muted)}
      Text("शक्ति",fontSize=29.sp,color=Gold,fontWeight=FontWeight.Bold)
      Text("MAGIE DU SANSKRIT",color=Ink,fontWeight=FontWeight.Bold,letterSpacing=1.1.sp,fontSize=12.sp,textAlign=TextAlign.Center,modifier=Modifier.padding(top=3.dp))
-     Text("योगश्चित्तवृत्तिनिरोधः ॥१.२॥",color=Gold,fontSize=13.sp,fontWeight=FontWeight.Medium,textAlign=TextAlign.Center,modifier=Modifier.padding(top=8.dp))
-     Text("—  ॐ  —",color=Gold,fontSize=17.sp,modifier=Modifier.padding(top=4.dp))
+     Text("योगश्चित्तवृत्तिनिरोधः ॥१.२॥",color=Gold,fontSize=12.sp,fontWeight=FontWeight.Medium,textAlign=TextAlign.Center,maxLines=1,modifier=Modifier.padding(top=5.dp))
+     Text("—  ॐ  —",color=Gold,fontSize=15.sp,modifier=Modifier.padding(top=2.dp))
     }
     Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(1.dp).background(Gold))
    }
@@ -145,7 +145,7 @@ class MainActivity:ComponentActivity(){
      1->{
        Heading(if(language=="fr")"Ton parcours" else "Your progress",if(language=="fr")"Chaque caractère compte." else "Every character counts.")
        InfoCard(if(language=="fr")"Caractères travaillés" else "Characters practised",practiced.toString())
-       InfoCard("Version","0.5.21 · galerie sans images factices")
+       InfoCard("Version","0.5.22 · bandeau restauré")
        Text(if(language=="fr")"La progression et les exercices seront enrichis dans les prochaines versions." else "Progress and exercises will be expanded in future versions.",color=Muted)
      }
      3->{
