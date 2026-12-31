@@ -173,6 +173,10 @@ def fetch_muller_katha() -> dict[tuple[int, int], str]:
             passage = re.sub(r"\([^)]*\)", "", passage)
             passage = re.sub(r"\[[^\]]*\]", "", passage)
             passage = re.sub(r"\s+", " ", passage).strip(" \t\r\n:;—–-")
+            passage = passage.replace("\u200b", "").replace("\ufeff", "")
+            passage = re.sub(r"\s+(?:FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH)\s+ADHY[AÂ]YA\.?\s*$", "", passage, flags=re.I)
+            # Use the Sanskrit-source spelling for the protagonist consistently.
+            passage = re.sub(r"\bNakiketas\b", "Naciketas", passage)
             passage = re.sub(r"\s+([,.;:!?])", r"\1", passage)
             if passage and len(passage) < 1800:
                 passages[number] = passage
