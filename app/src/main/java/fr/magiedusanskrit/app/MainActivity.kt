@@ -248,52 +248,68 @@ class MainActivity:ComponentActivity(){
  }
 }
 @Composable private fun TraditionalNavMark(index:Int){
- if(index==1){
-  Text("ॐ",color=Gold,fontSize=27.sp,fontWeight=FontWeight.Medium,lineHeight=29.sp)
-  return
- }
- Canvas(Modifier.size(27.dp)){
-  val w=size.width
-  val h=size.height
-  val gold=Gold
-  val thin=Stroke(width=1.65.dp.toPx(),cap=androidx.compose.ui.graphics.StrokeCap.Round,join=androidx.compose.ui.graphics.StrokeJoin.Round)
-  fun path(points:List<Offset>,close:Boolean=false):Path=Path().apply{
-   if(points.isNotEmpty()){moveTo(points.first().x,points.first().y);points.drop(1).forEach{lineTo(it.x,it.y)};if(close)close()}
-  }
-  when(index){
-   0->{ // lotus / home shrine
-    val p=Path().apply{
-     moveTo(w*.5f,h*.82f);cubicTo(w*.36f,h*.68f,w*.16f,h*.58f,w*.18f,h*.39f)
-     cubicTo(w*.34f,h*.38f,w*.44f,h*.51f,w*.5f,h*.64f)
-     cubicTo(w*.56f,h*.51f,w*.66f,h*.38f,w*.82f,h*.39f)
-     cubicTo(w*.84f,h*.58f,w*.64f,h*.68f,w*.5f,h*.82f)
+ Box(Modifier.size(28.dp),contentAlignment=Alignment.Center){
+  if(index==1){
+   Text("ॐ",color=Gold,fontSize=22.sp,fontWeight=FontWeight.Medium,
+    lineHeight=26.sp,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth())
+  }else{
+   Canvas(Modifier.size(27.dp)){
+    val w=size.width
+    val h=size.height
+    val g=Gold
+    val stroke=Stroke(width=1.55.dp.toPx(),cap=androidx.compose.ui.graphics.StrokeCap.Round,join=androidx.compose.ui.graphics.StrokeJoin.Round)
+    when(index){
+     0->{ // lotus shrine: symmetrical petals and central flame
+      val lotus=Path().apply{
+       moveTo(w*.5f,h*.77f)
+       cubicTo(w*.38f,h*.66f,w*.13f,h*.59f,w*.13f,h*.39f)
+       cubicTo(w*.32f,h*.36f,w*.44f,h*.55f,w*.5f,h*.69f)
+       cubicTo(w*.56f,h*.55f,w*.68f,h*.36f,w*.87f,h*.39f)
+       cubicTo(w*.87f,h*.59f,w*.62f,h*.66f,w*.5f,h*.77f)
+       moveTo(w*.5f,h*.66f)
+       cubicTo(w*.35f,h*.49f,w*.38f,h*.29f,w*.5f,h*.16f)
+       cubicTo(w*.62f,h*.29f,w*.65f,h*.49f,w*.5f,h*.66f)
+      }
+      drawPath(lotus,g,style=stroke)
+      drawLine(g,Offset(w*.2f,h*.86f),Offset(w*.8f,h*.86f),1.5.dp.toPx())
+      drawLine(g,Offset(w*.31f,h*.93f),Offset(w*.69f,h*.93f),1.dp.toPx())
+     }
+     2->{ // trishula with central bindu and damaru hint
+      val p=Path().apply{
+       moveTo(w*.5f,h*.92f);lineTo(w*.5f,h*.34f)
+       moveTo(w*.5f,h*.48f);cubicTo(w*.29f,h*.48f,w*.17f,h*.34f,w*.17f,h*.12f)
+       moveTo(w*.5f,h*.48f);cubicTo(w*.71f,h*.48f,w*.83f,h*.34f,w*.83f,h*.12f)
+       moveTo(w*.5f,h*.34f);lineTo(w*.5f,h*.08f)
+      }
+      drawPath(p,g,style=stroke)
+      drawCircle(g,radius=1.8.dp.toPx(),center=Offset(w*.5f,h*.57f))
+      drawLine(g,Offset(w*.37f,h*.94f),Offset(w*.63f,h*.94f),1.4.dp.toPx())
+     }
+     3->{ // japa mala, individual beads and tassel
+      drawCircle(g,radius=w*.34f,center=Offset(w*.5f,h*.43f),style=stroke)
+      for(i in 0 until 18){
+       val a=(i*20f-90f)*Math.PI/180.0
+       val x=w*.5f+w*.34f*kotlin.math.cos(a).toFloat()
+       val y=h*.43f+w*.34f*kotlin.math.sin(a).toFloat()
+       drawCircle(g,radius=1.05.dp.toPx(),center=Offset(x,y))
+      }
+      drawLine(g,Offset(w*.5f,h*.77f),Offset(w*.5f,h*.88f),1.4.dp.toPx())
+      drawCircle(g,radius=1.7.dp.toPx(),center=Offset(w*.5f,h*.92f))
+     }
+     else->{ // darshan: ornate eye inside a lotus-shaped almond
+      val eye=Path().apply{
+       moveTo(w*.06f,h*.5f)
+       cubicTo(w*.27f,h*.19f,w*.72f,h*.19f,w*.94f,h*.5f)
+       cubicTo(w*.72f,h*.81f,w*.27f,h*.81f,w*.06f,h*.5f)
+       moveTo(w*.17f,h*.5f)
+       quadraticTo(w*.5f,h*.26f,w*.83f,h*.5f)
+       quadraticTo(w*.5f,h*.74f,w*.17f,h*.5f)
+      }
+      drawPath(eye,g,style=stroke)
+      drawCircle(g,radius=w*.14f,center=Offset(w*.5f,h*.5f),style=stroke)
+      drawCircle(g,radius=w*.045f,center=Offset(w*.5f,h*.5f))
+     }
     }
-    drawPath(p,gold,style=thin)
-    drawLine(gold,Offset(w*.22f,h*.88f),Offset(w*.78f,h*.88f),1.5.dp.toPx())
-    drawLine(gold,Offset(w*.5f,h*.18f),Offset(w*.5f,h*.53f),1.4.dp.toPx())
-   }
-   1->{ // palm-leaf / scripture
-    val p=Path().apply{moveTo(w*.18f,h*.18f);quadraticTo(w*.5f,h*.08f,w*.82f,h*.18f);lineTo(w*.82f,h*.78f);quadraticTo(w*.5f,h*.69f,w*.18f,h*.82f);close()}
-    drawPath(p,gold,style=thin)
-    drawLine(gold,Offset(w*.5f,h*.16f),Offset(w*.5f,h*.78f),1.2.dp.toPx())
-    for(y in listOf(.34f,.48f,.62f)){drawLine(gold,Offset(w*.27f,h*y),Offset(w*.43f,h*y),1.1.dp.toPx());drawLine(gold,Offset(w*.57f,h*y),Offset(w*.73f,h*y),1.1.dp.toPx())}
-   }
-   2->{ // traditional trishula
-    val p=Path().apply{moveTo(w*.5f,h*.9f);lineTo(w*.5f,h*.27f);moveTo(w*.5f,h*.48f);cubicTo(w*.25f,h*.48f,w*.18f,h*.3f,w*.2f,h*.13f);moveTo(w*.5f,h*.48f);cubicTo(w*.75f,h*.48f,w*.82f,h*.3f,w*.8f,h*.13f);moveTo(w*.5f,h*.28f);lineTo(w*.5f,h*.1f)}
-    drawPath(p,gold,style=thin)
-    drawLine(gold,Offset(w*.34f,h*.91f),Offset(w*.66f,h*.91f),1.5.dp.toPx())
-   }
-   3->{ // japa mala
-    drawCircle(gold,radius=w*.31f,center=Offset(w*.5f,h*.48f),style=thin)
-    for(i in 0 until 12){val a=(i*30f-90f)*Math.PI/180.0;val x=w*.5f+(w*.31f)*kotlin.math.cos(a).toFloat();val y=h*.48f+(w*.31f)*kotlin.math.sin(a).toFloat();drawCircle(gold,radius=1.05.dp.toPx(),center=Offset(x,y))}
-    drawLine(gold,Offset(w*.5f,h*.79f),Offset(w*.5f,h*.92f),1.4.dp.toPx())
-    drawCircle(gold,radius=1.8.dp.toPx(),center=Offset(w*.5f,h*.94f))
-   }
-   else->{ // darshan / sacred eye
-    val p=Path().apply{moveTo(w*.08f,h*.5f);quadraticTo(w*.5f,h*.08f,w*.92f,h*.5f);quadraticTo(w*.5f,h*.92f,w*.08f,h*.5f);close()}
-    drawPath(p,gold,style=thin)
-    drawCircle(gold,radius=w*.16f,center=Offset(w*.5f,h*.5f),style=thin)
-    drawCircle(gold,radius=w*.055f,center=Offset(w*.5f,h*.5f))
    }
   }
  }
