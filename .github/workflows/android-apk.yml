@@ -68,7 +68,7 @@ jobs:
         run: |
           mkdir -p app/src/main/res/drawable-nodpi
           python - <<'PY'
-          import urllib.request, urllib.parse
+          import json, time, urllib.parse, urllib.request, shutil
           from pathlib import Path
           files = {
             "babaji_classic": "Babaji.jpg",
@@ -89,25 +89,30 @@ jobs:
             "yogananda_with_book": "Paramahansa-Yogananda-with-book.jpg",
             "yogananda_signature": "Paramhansa-Yogananda.png",
           }
+          root=Path("app/src/main/res/drawable-nodpi")
           for name, filename in files.items():
-              url = "https://commons.wikimedia.org/wiki/Special:FilePath/" + urllib.parse.quote(filename) + "?width=1400"
-              req = urllib.request.Request(url, headers={"User-Agent":"MagieDuSanskrit/1.0 (Android app image gallery)"})
-              with urllib.request.urlopen(req, timeout=60) as response:
-                  data = response.read()
-              if len(data) < 4000:
-                  raise RuntimeError(f"Image download too small: {filename}")
-              ext = ".png" if filename.lower().endswith(".png") else ".jpg"
-              Path(f"app/src/main/res/drawable-nodpi/{name}{ext}").write_bytes(data)
-              print(f"Downloaded {name}: {len(data)} bytes")
-          # The same historical joint portrait is also displayed in the Yogananda gallery.
-          import shutil
-          base=Path("app/src/main/res/drawable-nodpi")
-          shutil.copyfile(base/"anandamayi_yogananda.jpg", base/"yogananda_anandamayi.jpg")
-          # Use the traditional Babaji portrait as the lead image, and the existing Durga
-          # artwork as the lead placeholder until the user's exact uploaded photo can be
-          # transferred into the repository's binary assets.
-          shutil.copyfile(base/"babaji_classic.jpg", base/"babaji_user.jpg")
-          shutil.copyfile(base/"durga_tiger_photo.webp", base/"durga_user.webp")
+              title="File:"+filename
+              query=urllib.parse.urlencode({"action":"query","titles":title,"prop":"imageinfo","iiprop":"url","iiurlwidth":"1400","format":"json"})
+              api="https://commons.wikimedia.org/w/api.php?"+query
+              req=urllib.request.Request(api,headers={"User-Agent":"MagieDuSanskrit/1.0 (Android app image gallery)"})
+              with urllib.request.urlopen(req,timeout=60) as response:
+                  data=json.load(response)
+              page=next(iter(data["query"]["pages"].values()))
+              if "imageinfo" not in page:
+                  raise RuntimeError("Wikimedia image not found: "+filename)
+              info=page["imageinfo"][0]
+              image_url=info.get("thumburl",info["url"])
+              req=urllib.request.Request(image_url,headers={"User-Agent":"MagieDuSanskrit/1.0"})
+              with urllib.request.urlopen(req,timeout=60) as response:
+                  raw=response.read()
+              if len(raw)<4000: raise RuntimeError("Image download too small: "+filename)
+              ext=".png" if filename.lower().endswith(".png") else ".jpg"
+              (root/(name+ext)).write_bytes(raw)
+              print(f"Downloaded {name}: {len(raw)} bytes")
+              time.sleep(0.25)
+          shutil.copyfile(root/"anandamayi_yogananda.jpg",root/"yogananda_anandamayi.jpg")
+          shutil.copyfile(root/"babaji_classic.jpg",root/"babaji_user.jpg")
+          shutil.copyfile(root/"durga_tiger_photo.webp",root/"durga_user.webp")
           PY
           python - <<'PY'
           from PIL import Image
