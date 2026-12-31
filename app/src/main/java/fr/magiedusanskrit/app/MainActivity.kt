@@ -250,7 +250,7 @@ class MainActivity:ComponentActivity(){
 @Composable private fun TraditionalNavMark(index:Int){
  Box(Modifier.size(28.dp),contentAlignment=Alignment.Center){
   if(index==1){
-   Text("ॐ",color=Gold,fontSize=19.sp,fontWeight=FontWeight.Normal,
+   Text("ॐ",color=Gold,fontSize=27.sp,fontWeight=FontWeight.Normal,
     lineHeight=28.sp,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth())
   }else{
    Canvas(Modifier.size(27.dp)){
