@@ -207,6 +207,60 @@ def parse_js_array(source: str, key: str) -> list:
     array_text = re.sub(r",\s*([\]}])", r"\1", match.group(1))
     return json.loads(array_text)
 
+YOGA_FRENCH = {
+    "1.1": "Voici maintenant l'enseignement du yoga.",
+    "1.2": "Le yoga est la cessation des fluctuations du citta, le champ de la pensée.",
+    "1.3": "Alors le voyant demeure dans sa propre nature.",
+    "1.4": "Dans les autres états, le voyant s'identifie aux fluctuations du mental.",
+    "1.5": "Les fluctuations sont de cinq sortes ; elles peuvent être douloureuses ou non douloureuses.",
+    "1.6": "Ce sont la connaissance juste, l'erreur, la construction verbale, le sommeil et la mémoire.",
+    "1.7": "La perception directe, l'inférence et le témoignage digne de confiance sont les sources de connaissance juste.",
+    "1.8": "L'erreur est une connaissance fausse qui ne repose pas sur la réalité propre de son objet.",
+    "1.9": "La construction verbale naît de paroles auxquelles ne correspond aucune réalité.",
+    "1.10": "Le sommeil est une fluctuation du mental fondée sur l'expérience de l'absence.",
+    "1.11": "La mémoire est la conservation d'un objet déjà expérimenté, sans qu'il soit perdu.",
+    "1.12": "La cessation de ces fluctuations s'obtient par la pratique et le détachement.",
+    "1.13": "La pratique est l'effort soutenu pour demeurer fermement établi dans cette stabilité.",
+    "1.14": "Elle devient solidement enracinée lorsqu'elle est poursuivie longtemps, sans interruption et avec soin.",
+    "1.15": "Le détachement est la maîtrise de celui qui ne convoite plus les objets perçus ni ceux dont parlent les traditions.",
+    "1.16": "Le détachement suprême naît de la connaissance du puruṣa ; il libère même du désir envers les qualités de la nature.",
+    "1.17": "La concentration avec connaissance s'accompagne de raisonnement, d'examen subtil, de félicité et du sentiment d'être.",
+    "1.18": "Il existe un autre samādhi, précédé par la pratique de la cessation ; seules subsistent alors les impressions latentes.",
+    "1.19": "Chez ceux qui sont absorbés dans la nature sans avoir atteint le détachement suprême, cet état peut conduire à une nouvelle manifestation.",
+    "1.20": "Pour les autres, cet état est atteint par la foi, l'énergie, la mémoire attentive, la concentration et le discernement.",
+    "1.21": "Le succès est proche pour ceux dont l'aspiration et l'énergie sont intenses.",
+    "1.22": "Il existe toutefois des degrés : doux, moyen ou intense.",
+    "1.23": "Ou bien par l'abandon confiant à Īśvara.",
+    "1.24": "Īśvara est un puruṣa particulier, que n'atteignent ni les afflictions, ni les actes, ni leurs fruits, ni les impressions latentes.",
+    "1.25": "En lui, la connaissance omnisciente est sans limite.",
+    "1.26": "Il est le maître des maîtres les plus anciens, car le temps ne le limite pas.",
+    "1.27": "Son signe sonore est le praṇava : Om.",
+    "1.28": "Sa répétition, accompagnée de la contemplation de son sens, constitue la pratique.",
+    "1.29": "De cette pratique vient le retour de la conscience vers l'intérieur et la disparition des obstacles.",
+    "1.30": "La maladie, l'inertie, le doute, la négligence, la paresse, l'attachement aux plaisirs sensoriels, l'illusion, l'impossibilité d'atteindre la concentration et son instabilité sont les obstacles qui dispersent le mental.",
+    "1.31": "La souffrance, l'abattement, l'agitation du corps et une respiration irrégulière accompagnent cette dispersion.",
+    "1.32": "Pour les écarter, il faut pratiquer la fixation du mental sur un seul principe ou objet.",
+    "1.33": "La sérénité du citta se cultive par l'amitié envers les êtres heureux, la compassion envers ceux qui souffrent, la joie devant la vertu et l'équanimité devant ce qui est blâmable.",
+    "1.34": "Ou bien par l'expulsion du souffle et sa rétention.",
+    "1.35": "Ou bien par une expérience subtile des sens, qui stabilise le mental.",
+    "1.36": "Ou bien par la contemplation d'une lumière intérieure, sereine et libre de souffrance.",
+    "1.37": "Ou bien en prenant pour support un cœur libéré de l'attachement aux objets des sens.",
+    "1.38": "Ou bien en s'appuyant sur la connaissance qui apparaît dans le rêve ou le sommeil profond.",
+    "1.39": "Ou bien par la méditation sur tout objet qui inspire l'élévation.",
+    "1.40": "La maîtrise du yogin s'étend du plus petit atome jusqu'à l'infiniment grand.",
+    "1.41": "Lorsque les fluctuations du mental se sont apaisées, celui-ci devient semblable à un cristal transparent et prend la couleur de ce qui connaît, de l'acte de connaître ou de l'objet connu.",
+    "1.42": "Lorsque le mot, son sens et la connaissance qu'on en a sont confondus, il s'agit de la concentration réflexive, savitarkā.",
+    "1.43": "Lorsque la mémoire est purifiée et que le mental semble dépourvu de sa propre forme, l'objet seul resplendit : c'est la concentration non réflexive, nirvitarkā.",
+    "1.44": "Par cette explication sont également décrites les concentrations qui portent sur les objets subtils, avec réflexion subtile ou sans réflexion subtile.",
+    "1.45": "Le domaine des objets subtils s'achève dans la nature primordiale, prakṛti.",
+    "1.46": "Toutes ces concentrations sont accompagnées d'une semence.",
+    "1.47": "Lorsque la concentration sans réflexion subtile est parfaitement clarifiée, le mental devient limpide et stable.",
+    "1.48": "La connaissance qui s'y manifeste est porteuse de vérité.",
+    "1.49": "La connaissance issue du témoignage ou de l'inférence porte sur les objets généraux ; celle-ci porte sur le particulier, tel qu'il est directement connu.",
+    "1.50": "L'impression née de cette connaissance fait obstacle aux autres impressions latentes.",
+    "1.51": "Lorsque même cette impression est à son tour apaisée et que toutes les autres cessent, advient le samādhi sans semence."
+}
+
 def build_yoga_sutras() -> list[dict]:
     source = get_text(PYS_RAW)
     sanskrit_padas = parse_js_array(source, "patanjali")
@@ -231,7 +285,8 @@ def build_yoga_sutras() -> list[dict]:
                 "group": pada + 1, "subgroup": 0, "number": number,
                 "reference": f"{pada + 1}.{number}",
                 "devanagari": devanagari, "iast": iast,
-                "english": english, "french": ""
+                "english": english, "french": YOGA_FRENCH.get(f"{pada + 1}.{number}", ""),
+                "french_source": "Traduction française originale Chidakasha, d’après le sūtra sanskrit."
             })
     if len(result) != 196:
         raise RuntimeError(f"Expected 196 Yoga Sutras, received {len(result)}")
