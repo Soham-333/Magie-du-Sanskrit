@@ -68,7 +68,7 @@ jobs:
         run: |
           mkdir -p app/src/main/res/drawable-nodpi
           curl -L --fail --silent --show-error "https://upload.wikimedia.org/wikipedia/commons/8/8d/Sri_Anandamayi_Ma.jpg" -o app/src/main/res/drawable-nodpi/anandamayi_young.jpg
-          curl -L --fail --silent --show-error "https://yogananda.org/craft-public-storage/_1200xAUTO_crop_center-center_80_none/PY_Pittsburgh_1926_make-new-determinations_cropped.jpg" -o app/src/main/res/drawable-nodpi/yogananda_portrait.jpg
+          curl -L --fail --silent --show-error "https://upload.wikimedia.org/wikipedia/commons/3/3f/Paramahansa_Yogananda_Standard_Pose.jpg" -o app/src/main/res/drawable-nodpi/yogananda_portrait.jpg
           python - <<'PY'
           from PIL import Image
           for name in ("anandamayi_young", "yogananda_portrait"):
