@@ -678,7 +678,7 @@ def main() -> None:
     for entry in katha:
         global_valli = (entry["group"] - 1) * 3 + entry["subgroup"]
         key = f"{entry['group']}.{entry['subgroup']}.{entry['number']}"
-        entry["english"] = katha_en.get((global_valli, entry["number"]), KATHA_ENGLISH_EXCEPTIONS.get(key, ""))
+        entry["english"] = KATHA_ENGLISH_EXCEPTIONS.get(key, katha_en.get((global_valli, entry["number"]), ""))
         entry["french"] = KATHA_FRENCH.get(key, "")
         entry["french_source"] = "Traduction française originale Chidakasha, d’après le sanskrit." if entry["french"] else ""
     if len(katha) != 120:
