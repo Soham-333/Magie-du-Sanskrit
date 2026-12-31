@@ -481,6 +481,11 @@ def enrich_gita() -> None:
     for verse in verses:
         chapter = int(verse["chapter"])
         number = int(verse["verse"])
+        # Generate strict IAST from the Devanāgarī source, avoiding legacy
+        # transliteration typos such as "uavāca" and doubled initial vowels.
+        verse["iast"] = transliterate(
+            verse["devanagari"], sanscript.DEVANAGARI, sanscript.IAST
+        ).strip()
         french_map = pages.get(chapter, {})
         # Burnouf's 1861 edition omits the later-recension question sometimes numbered 13.1.
         lookup = number - 1 if chapter == 13 and 1 not in french_map else number
