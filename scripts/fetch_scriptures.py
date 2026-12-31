@@ -161,6 +161,21 @@ def fetch_muller_katha() -> dict[tuple[int, int], str]:
             result[(valli, local)] = value
     return result
 
+MANDUKYA_FRENCH = {
+    1: "Om ! Cette syllabe est tout cet univers. En voici l'explication : le passé, le présent et l'avenir, tout est véritablement la syllabe Om. Et ce qui dépasse les trois temps est également Om.",
+    2: "Tout ceci est véritablement Brahman. Cet Ātman est Brahman. Cet Ātman possède quatre quarts.",
+    3: "L'état de veille, tourné vers l'extérieur, connaît les objets extérieurs. Il a sept membres et dix-neuf ouvertures ; il jouit des objets grossiers. C'est Vaiśvānara, le premier quart.",
+    4: "L'état de rêve, tourné vers l'intérieur, connaît les objets intérieurs. Il a sept membres et dix-neuf ouvertures ; il jouit des objets subtils. C'est Taijasa, le deuxième quart.",
+    5: "Lorsque l'être endormi ne désire aucun désir et ne voit aucun rêve, il est dans le sommeil profond. Unifié, devenu masse de conscience, fait de félicité et jouissant de la félicité, avec la conscience pour ouverture, il est Prājña, le troisième quart.",
+    6: "Celui-ci est le Seigneur de tout, l'Omniscient, le maître intérieur. Il est la source de tout, car il est l'origine et la dissolution des êtres.",
+    7: "Ce n'est ni une conscience tournée vers l'intérieur, ni une conscience tournée vers l'extérieur, ni l'une et l'autre à la fois ; ce n'est pas une masse de conscience, ni une conscience ordinaire, ni une absence de conscience. Il est imperceptible, sans relation mondaine, insaisissable, sans signe distinctif, impensable et indéfinissable. Il est l'essence de la connaissance de l'unité de l'Ātman, l'apaisement de toute manifestation, paisible, bienheureux et non duel. C'est le quatrième : on le tient pour l'Ātman. C'est lui qu'il faut discerner.",
+    8: "Cet Ātman, considéré sous le rapport de la syllabe Om, possède quatre quarts. Les éléments sonores (mātrā) sont les quarts, et les quarts sont les éléments sonores : A, U et M.",
+    9: "Vaiśvānara, l'état de veille, est la lettre A, le premier élément, en raison de son association avec le commencement et avec l'obtention. Celui qui le connaît obtient tous les désirs et devient le premier.",
+    10: "Taijasa, l'état de rêve, est la lettre U, le deuxième élément, en raison de son élévation et de sa position intermédiaire. Celui qui le connaît élève la continuité de la connaissance et devient égal ; nul ignorant de Brahman ne naît dans sa lignée.",
+    11: "Prājña, l'état de sommeil profond, est la lettre M, le troisième élément, en raison de la mesure et de l'absorption. Celui qui le connaît mesure véritablement cet univers et en devient le lieu d'absorption.",
+    12: "Le quatrième est sans élément sonore, sans relation mondaine, apaisement de toute manifestation, bienheureux et non duel. Ainsi, Om est véritablement l'Ātman. Celui qui le connaît, par son propre Ātman, entre dans l'Ātman."
+}
+
 def fetch_hume_mandukya() -> dict[int, str]:
     # R. E. Hume, The Thirteen Principal Upanishads (1921), public-domain translation.
     url = "https://www.unitiveknowledge.org/library/texts/mandukya-hume/mandukya"
@@ -287,7 +302,8 @@ def main() -> None:
     mandukya_en = fetch_hume_mandukya()
     for entry in mandukya:
         entry["english"] = mandukya_en.get(entry["number"], "")
-        entry["french"] = ""
+        entry["french"] = MANDUKYA_FRENCH.get(entry["number"], "")
+        entry["french_source"] = "Traduction française originale Chidakasha, d’après le sanskrit, contrôlée avec Hume (1921)."
     if len(mandukya) != 12:
         raise RuntimeError("Māṇḍūkya source count is not 12")
     write_json("mandukya_upanishad.json", mandukya)
