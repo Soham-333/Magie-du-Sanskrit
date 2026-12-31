@@ -11,6 +11,7 @@ import json
 import re
 import sys
 import time
+from urllib.error import HTTPError
 from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -27,15 +28,32 @@ UPANISHAD_RAW = "https://raw.githubusercontent.com/vedicscriptures/upanishads/ma
 PYS_RAW = "https://raw.githubusercontent.com/rajesh-krishnan/pys/master/pys.html"
 
 def get_bytes(url: str) -> bytes:
-    req = Request(url, headers={"User-Agent": UA})
+    req = Request(url, headers={
+        "User-Agent": UA,
+        "Accept": "application/json,text/html,text/plain,*/*",
+        "Accept-Encoding": "gzip"
+    })
     last = None
-    for attempt in range(4):
+    for attempt in range(9):
         try:
-            with urlopen(req, timeout=40) as response:
+            with urlopen(req, timeout=60) as response:
                 return response.read()
+        except HTTPError as exc:
+            last = exc
+            retry_after = exc.headers.get("Retry-After")
+            if exc.code == 429:
+                delay = int(retry_after) if retry_after and retry_after.isdigit() else min(20 * (attempt + 1), 120)
+            elif exc.code in (500, 502, 503, 504):
+                delay = min(5 * (attempt + 1), 45)
+            else:
+                raise
+            print(f"HTTP {exc.code} for {url}; retrying in {delay}s (attempt {attempt + 1}/9)", flush=True)
+            time.sleep(delay)
         except Exception as exc:
             last = exc
-            time.sleep(1.5 * (attempt + 1))
+            delay = min(4 * (attempt + 1), 30)
+            print(f"Download error for {url}; retrying in {delay}s (attempt {attempt + 1}/9): {exc}", flush=True)
+            time.sleep(delay)
     raise RuntimeError(f"Unable to download {url}: {last}")
 
 def get_text(url: str) -> str:
@@ -228,12 +246,14 @@ def enrich_gita() -> None:
     pages: dict[int, dict[int, str]] = {}
     for chapter in range(1, 19):
         page = f"La_Bhagavad-Gîtâ,_ou_le_Chant_du_Bienheureux/Chapitre_{chapter}"
-        query = urlencode({"action": "parse", "page": page, "prop": "text", "format": "json"})
+        query = urlencode({"action": "parse", "page": page, "prop": "text", "format": "json", "formatversion": 2, "maxlag": 5})
         api = "https://fr.wikisource.org/w/api.php?" + query
         response = json.loads(get_text(api))
         html = response.get("parse", {}).get("text", {}).get("*", "")
         soup = BeautifulSoup(html, "html.parser")
         pages[chapter] = numbered_paragraphs(soup, 80)
+        print(f"Burnouf French chapter {chapter}/18: {len(pages[chapter])} numbered entries", flush=True)
+        time.sleep(3.0)
     for verse in verses:
         chapter = int(verse["chapter"])
         number = int(verse["verse"])
@@ -244,7 +264,9 @@ def enrich_gita() -> None:
         verse["french_source"] = "É.-L. Burnouf, 1861" if verse["french"] else ""
     missing = sum(1 for verse in verses if not verse.get("french"))
     path.write_text(json.dumps(verses, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"Bhagavad Gita: {len(verses)} entries; French translation missing on {missing} passages")
+    print(f"Bhagavad Gita: {len(verses)} entries; French translation missing on {missing} passages", flush=True)
+    if missing > 80:
+        print("Warning: the Burnouf extraction left more than 80 French passages unmatched; check chapter numbering and source HTML.", flush=True)
 
 def main() -> None:
     enrich_gita()
