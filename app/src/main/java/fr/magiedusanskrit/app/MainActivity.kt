@@ -215,7 +215,7 @@ class MainActivity:ComponentActivity(){
         1->{
          Heading("Māṇḍūkya Upaniṣad",if(language=="fr")"Atharvaveda · 12 mantras" else "Atharvaveda · 12 mantras")
          ScriptureEntryList(mandukyaEntries,language)
-         Text(if(language=="fr")"Traductions française et anglaise originales Chidakasha, d’après les douze mantras sanskrits ; comparées à R. E. Hume (1921)." else "Original Chidakasha French and English renderings based on the twelve Sanskrit mantras; compared with R. E. Hume (1921).",color=Muted,fontSize=10.sp,modifier=Modifier.padding(vertical=12.dp))
+         Text(if(language=="fr")"Traductions française et anglaise originales Chidakasha, établies à partir des douze mantras sanskrits." else "Original Chidakasha French and English renderings based on the twelve Sanskrit mantras.",color=Muted,fontSize=10.sp,modifier=Modifier.padding(vertical=12.dp))
         }
         2->{
          Heading("Kaṭha Upaniṣad",if(language=="fr")"Kṛṣṇa Yajurveda · deux adhyāya, six vallī" else "Kṛṣṇa Yajurveda · two adhyāyas, six vallīs")
@@ -234,9 +234,10 @@ class MainActivity:ComponentActivity(){
           (1..3).forEach{valli->
            val globalValli=(selectedChapter-1)*3+valli
            val count=kathaEntries.count{it.group==selectedChapter&&it.subgroup==valli}
+           val mainMantraCount=kathaEntries.count{it.group==selectedChapter&&it.subgroup==valli&&it.kind!="peace_invocation"}
            Card(Modifier.fillMaxWidth().padding(vertical=4.dp).clickable{selectedSubgroup=valli},shape=RoundedCornerShape(12.dp),colors=CardDefaults.cardColors(containerColor=Panel)){
             Row(Modifier.fillMaxWidth().padding(13.dp),verticalAlignment=Alignment.CenterVertically){
-             Column(Modifier.weight(1f)){Text(if(language=="fr")"Vallī $valli" else "Vallī $valli",color=Ink,fontSize=15.sp,fontWeight=FontWeight.SemiBold);Text(if(language=="fr")"$count mantras · référence $globalValli" else "$count mantras · reference $globalValli",color=Muted,fontSize=11.sp)}
+             Column(Modifier.weight(1f)){Text(if(language=="fr")"Vallī $valli" else "Vallī $valli",color=Ink,fontSize=15.sp,fontWeight=FontWeight.SemiBold);Text(if(language=="fr"&&selectedChapter==2&&valli==3)"$mainMantraCount mantras + invocation de paix" else if(language=="fr")"$count mantras · référence $globalValli" else if(selectedChapter==2&&valli==3)"$mainMantraCount mantras + peace invocation" else "$count mantras · reference $globalValli",color=Muted,fontSize=11.sp)}
              Icon(Icons.Default.ChevronRight,null,tint=Gold)
             }
            }
@@ -376,7 +377,7 @@ class MainActivity:ComponentActivity(){
 
 private data class ScriptureEntry(
  val group:Int,val subgroup:Int,val number:Int,val reference:String,
- val devanagari:String,val iast:String,val english:String,val french:String
+ val devanagari:String,val iast:String,val english:String,val french:String,val kind:String
 )
 private fun loadScriptureEntries(context:Context,assetName:String):List<ScriptureEntry>{
  return try{
@@ -385,14 +386,14 @@ private fun loadScriptureEntries(context:Context,assetName:String):List<Scriptur
   (0 until array.length()).mapNotNull{index->
    val item=array.optJSONObject(index)?:return@mapNotNull null
    ScriptureEntry(item.optInt("group"),item.optInt("subgroup"),item.optInt("number"),item.optString("reference"),
-    item.optString("devanagari").trim(),item.optString("iast").trim(),item.optString("english").trim(),item.optString("french").trim())
+    item.optString("devanagari").trim(),item.optString("iast").trim(),item.optString("english").trim(),item.optString("french").trim(),item.optString("kind",""))
   }.sortedWith(compareBy<ScriptureEntry>{it.group}.thenBy{it.subgroup}.thenBy{it.number})
  }catch(_:Exception){emptyList()}
 }
 @Composable private fun ScriptureEntryList(entries:List<ScriptureEntry>,language:String){
  entries.forEach{entry->
   Column(Modifier.fillMaxWidth().padding(vertical=10.dp)){
-   Text(entry.reference,color=Gold,fontSize=12.sp,fontWeight=FontWeight.Bold)
+   Text(entry.reference+(if(entry.kind=="peace_invocation")" · "+(if(language=="fr")"Śānti-pāṭha" else "peace invocation") else ""),color=Gold,fontSize=12.sp,fontWeight=FontWeight.Bold)
    Text(entry.devanagari,color=Ink,fontSize=20.sp,lineHeight=32.sp,modifier=Modifier.padding(top=5.dp))
    Text(entry.iast,color=Gold,fontSize=15.sp,lineHeight=24.sp,modifier=Modifier.padding(top=6.dp))
    val translation=if(language=="fr")entry.french else entry.english
