@@ -106,7 +106,7 @@ class MainActivity:ComponentActivity(){
  val tabs=if(language=="fr")listOf("Découvrir","Progrès","Jai Ma","Mantra","Darshan")else listOf("Explore","Progress","Jai Ma","Mantra","Darshan")
  MaterialTheme(colorScheme=darkColorScheme(primary=Red,secondary=Gold,background=Ivory,surface=Panel,onSurface=Ink)){
   Scaffold(containerColor=Ivory,topBar={
-   Box(Modifier.fillMaxWidth().height(190.dp).background(Dark).statusBarsPadding()){
+   Box(Modifier.fillMaxWidth().height(136.dp).background(Dark).statusBarsPadding()){
     Image(painterResource(id=R.drawable.shakti_portrait),contentDescription="Śakti",contentScale=ContentScale.Crop,alignment=Alignment.TopCenter,modifier=Modifier.fillMaxHeight().width(150.dp).align(Alignment.CenterStart))
     Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to Color.Transparent,0.28f to Dark.copy(alpha=.35f),0.48f to Dark,1f to Dark)))
     Column(Modifier.align(Alignment.CenterEnd).fillMaxWidth(.72f).padding(end=10.dp),horizontalAlignment=Alignment.CenterHorizontally){
