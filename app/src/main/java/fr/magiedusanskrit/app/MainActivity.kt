@@ -91,8 +91,12 @@ class MainActivity:ComponentActivity(){
  var selectedStotra by remember{mutableIntStateOf(-1)}
  var selectedText by remember{mutableIntStateOf(-1)}
  var selectedChapter by remember{mutableIntStateOf(0)}
+ var selectedSubgroup by remember{mutableIntStateOf(0)}
  val appContext=LocalContext.current
  val gitaVerses=remember(appContext){loadGitaVerses(appContext)}
+ val mandukyaEntries=remember(appContext){loadScriptureEntries(appContext,"mandukya_upanishad.json")}
+ val kathaEntries=remember(appContext){loadScriptureEntries(appContext,"katha_upanishad.json")}
+ val yogaEntries=remember(appContext){loadScriptureEntries(appContext,"yoga_sutras.json")}
  val pagerState=rememberPagerState(initialPage=0,pageCount={5})
  val pagerScope=rememberCoroutineScope()
  LaunchedEffect(pagerState.currentPage){tab=pagerState.currentPage}
@@ -151,11 +155,11 @@ class MainActivity:ComponentActivity(){
      }
      1->{
       val textTitles=listOf("Bhagavad Gītā","Māṇḍūkya Upaniṣad","Kaṭha Upaniṣad","Yoga Sūtra de Patañjali")
-      val textDetails=if(language=="fr") listOf("18 chapitres · 700 versets","12 mantras","2 adhyāya · 6 vallī","4 pāda · 196 sūtra · recension suivie") else listOf("18 chapters · 700 verses","12 mantras","2 adhyāyas · 6 vallīs","4 pādas · 196 sūtras · selected recension")
+      val textDetails=if(language=="fr") listOf("18 chapitres · 701 entrées, variante 13.1 incluse","12 mantras","2 adhyāya · 6 vallī","4 pāda · 196 sūtra, recension suivie") else listOf("18 chapters · 701 entries, including variant 13.1","12 mantras","2 adhyāyas · 6 vallīs","4 pādas · 196 sūtras, selected recension")
       if(selectedText<0){
        Heading(if(language=="fr")"Textes sacrés" else "Sacred texts",if(language=="fr")"Textes sanskrits, translittération IAST et traduction." else "Sanskrit texts, IAST transliteration and translation.")
        textTitles.forEachIndexed{index,name->
-        Card(Modifier.fillMaxWidth().padding(vertical=5.dp).clickable{selectedText=index;selectedChapter=0},shape=RoundedCornerShape(14.dp),colors=CardDefaults.cardColors(containerColor=Panel)){
+        Card(Modifier.fillMaxWidth().padding(vertical=5.dp).clickable{selectedText=index;selectedChapter=0;selectedSubgroup=0},shape=RoundedCornerShape(14.dp),colors=CardDefaults.cardColors(containerColor=Panel)){
          Row(Modifier.fillMaxWidth().padding(15.dp),verticalAlignment=Alignment.CenterVertically){
           Text(when(index){0->"ॐ";1->"म";2->"क";else->"योग"},color=Gold,fontSize=24.sp,fontWeight=FontWeight.Medium,modifier=Modifier.padding(end=14.dp))
           Column(Modifier.weight(1f)){Text(name,color=Ink,fontSize=16.sp,fontWeight=FontWeight.SemiBold);Text(textDetails[index],color=Muted,fontSize=12.sp)}
@@ -208,9 +212,61 @@ class MainActivity:ComponentActivity(){
           Text(if(language=="fr")"Traduction anglaise attribuée à Śrī Purohit Swami (édition historique). Traduction française de Burnouf : intégration en cours." else "English translation attributed to Śrī Purohit Swami (historical edition).",color=Muted,fontSize=10.sp,modifier=Modifier.padding(vertical=12.dp))
          }
         }
+        1->{
+         Heading("Māṇḍūkya Upaniṣad",if(language=="fr")"Atharvaveda · 12 mantras" else "Atharvaveda · 12 mantras")
+         ScriptureEntryList(mandukyaEntries,language)
+         Text(if(language=="fr")"Traduction anglaise : Robert Ernest Hume, 1921. Traduction française à établir." else "English translation: Robert Ernest Hume, 1921.",color=Muted,fontSize=10.sp,modifier=Modifier.padding(vertical=12.dp))
+        }
+        2->{
+         Heading("Kaṭha Upaniṣad",if(language=="fr")"Kṛṣṇa Yajurveda · deux adhyāya, six vallī" else "Kṛṣṇa Yajurveda · two adhyāyas, six vallīs")
+         if(selectedChapter==0){
+          (1..2).forEach{chapter->
+           Card(Modifier.fillMaxWidth().padding(vertical=4.dp).clickable{selectedChapter=chapter;selectedSubgroup=0},shape=RoundedCornerShape(12.dp),colors=CardDefaults.cardColors(containerColor=Panel)){
+            Row(Modifier.fillMaxWidth().padding(13.dp),verticalAlignment=Alignment.CenterVertically){
+             Text(if(chapter==1)"प्रथमाध्यायः" else "द्वितीयोध्यायः",color=Gold,fontSize=18.sp,modifier=Modifier.weight(1f))
+             Text(if(language=="fr")"Adhyāya $chapter" else "Adhyāya $chapter",color=Muted,fontSize=12.sp)
+             Icon(Icons.Default.ChevronRight,null,tint=Gold)
+            }
+           }
+          }
+         }else if(selectedSubgroup==0){
+          Row(verticalAlignment=Alignment.CenterVertically){IconButton(onClick={selectedChapter=0}){Icon(Icons.Default.ArrowBack,null,tint=Gold)};Text(if(language=="fr")"Adhyāya $selectedChapter · choisir une vallī" else "Adhyāya $selectedChapter · choose a vallī",color=Gold,fontSize=16.sp,fontWeight=FontWeight.Bold)}
+          (1..3).forEach{valli->
+           val globalValli=(selectedChapter-1)*3+valli
+           val count=kathaEntries.count{it.group==selectedChapter&&it.subgroup==valli}
+           Card(Modifier.fillMaxWidth().padding(vertical=4.dp).clickable{selectedSubgroup=valli},shape=RoundedCornerShape(12.dp),colors=CardDefaults.cardColors(containerColor=Panel)){
+            Row(Modifier.fillMaxWidth().padding(13.dp),verticalAlignment=Alignment.CenterVertically){
+             Column(Modifier.weight(1f)){Text(if(language=="fr")"Vallī $valli" else "Vallī $valli",color=Ink,fontSize=15.sp,fontWeight=FontWeight.SemiBold);Text(if(language=="fr")"$count mantras · référence $globalValli" else "$count mantras · reference $globalValli",color=Muted,fontSize=11.sp)}
+             Icon(Icons.Default.ChevronRight,null,tint=Gold)
+            }
+           }
+          }
+         }else{
+          Row(verticalAlignment=Alignment.CenterVertically){IconButton(onClick={selectedSubgroup=0}){Icon(Icons.Default.ArrowBack,null,tint=Gold)};Text(if(language=="fr")"Adhyāya $selectedChapter · Vallī $selectedSubgroup" else "Adhyāya $selectedChapter · Vallī $selectedSubgroup",color=Gold,fontSize=15.sp,fontWeight=FontWeight.Bold)}
+          ScriptureEntryList(kathaEntries.filter{it.group==selectedChapter&&it.subgroup==selectedSubgroup},language)
+         }
+         Text(if(language=="fr")"Le corpus source conserve 119 mantras principaux et une invocation de paix finale numérotée 2.3.19 dans cette édition." else "The source corpus retains 119 main mantras and a final peace invocation numbered 2.3.19 in this edition.",color=Muted,fontSize=10.sp,modifier=Modifier.padding(vertical=12.dp))
+        }
         else->{
-         Heading(textTitles[selectedText],if(language=="fr")"L’édition complète de ce texte est en cours d’intégration." else "The complete edition of this text is being integrated.")
-         Text(if(language=="fr")"Le corpus sanskrit et sa translittération seront affichés ici passage par passage, avec la traduction dans la langue choisie." else "The Sanskrit corpus and its transliteration will appear here passage by passage, with translation in the selected language.",color=Muted,fontSize=13.sp,lineHeight=21.sp)
+         Heading("Yoga Sūtra de Patañjali",if(language=="fr")"Quatre pāda · 196 sūtra dans l’édition suivie" else "Four pādas · 196 sūtras in the selected edition")
+         if(selectedChapter==0){
+          val padaNames=listOf("Samādhi-pādaḥ","Sādhana-pādaḥ","Vibhūti-pādaḥ","Kaivalya-pādaḥ")
+          padaNames.forEachIndexed{index,name->
+           val count=yogaEntries.count{it.group==index+1}
+           Card(Modifier.fillMaxWidth().padding(vertical=4.dp).clickable{selectedChapter=index+1},shape=RoundedCornerShape(12.dp),colors=CardDefaults.cardColors(containerColor=Panel)){
+            Row(Modifier.fillMaxWidth().padding(13.dp),verticalAlignment=Alignment.CenterVertically){
+             Text((index+1).toString(),color=Gold,fontSize=18.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(end=12.dp))
+             Column(Modifier.weight(1f)){Text(name,color=Ink,fontSize=15.sp,fontWeight=FontWeight.SemiBold);Text(if(language=="fr")"$count sūtra" else "$count sūtras",color=Muted,fontSize=11.sp)}
+             Icon(Icons.Default.ChevronRight,null,tint=Gold)
+            }
+           }
+          }
+         }else{
+          val padaNames=listOf("Samādhi-pādaḥ","Sādhana-pādaḥ","Vibhūti-pādaḥ","Kaivalya-pādaḥ")
+          Row(verticalAlignment=Alignment.CenterVertically){IconButton(onClick={selectedChapter=0}){Icon(Icons.Default.ArrowBack,null,tint=Gold)};Text(padaNames[selectedChapter-1],color=Gold,fontSize=18.sp,fontWeight=FontWeight.Bold)}
+          ScriptureEntryList(yogaEntries.filter{it.group==selectedChapter},language)
+         }
+         Text(if(language=="fr")"Texte translittéré à partir de la source ITRANS ; traduction anglaise attribuée à Swami Vivekananda, Rāja Yoga (1896). La traduction française complète reste à établir." else "IAST/Devanāgarī converted from the ITRANS source. English rendering attributed to Swami Vivekananda, Rāja Yoga (1896).",color=Muted,fontSize=10.sp,modifier=Modifier.padding(vertical=12.dp))
         }
        }
       }
@@ -313,6 +369,35 @@ class MainActivity:ComponentActivity(){
     }
    }
    }
+  }
+ }
+}
+
+
+private data class ScriptureEntry(
+ val group:Int,val subgroup:Int,val number:Int,val reference:String,
+ val devanagari:String,val iast:String,val english:String,val french:String
+)
+private fun loadScriptureEntries(context:Context,assetName:String):List<ScriptureEntry>{
+ return try{
+  val raw=context.assets.open(assetName).bufferedReader(Charsets.UTF_8).use{it.readText()}
+  val array=JSONArray(raw)
+  (0 until array.length()).mapNotNull{index->
+   val item=array.optJSONObject(index)?:return@mapNotNull null
+   ScriptureEntry(item.optInt("group"),item.optInt("subgroup"),item.optInt("number"),item.optString("reference"),
+    item.optString("devanagari").trim(),item.optString("iast").trim(),item.optString("english").trim(),item.optString("french").trim())
+  }.sortedWith(compareBy<ScriptureEntry>{it.group}.thenBy{it.subgroup}.thenBy{it.number})
+ }catch(_:Exception){emptyList()}
+}
+@Composable private fun ScriptureEntryList(entries:List<ScriptureEntry>,language:String){
+ entries.forEach{entry->
+  Column(Modifier.fillMaxWidth().padding(vertical=10.dp)){
+   Text(entry.reference,color=Gold,fontSize=12.sp,fontWeight=FontWeight.Bold)
+   Text(entry.devanagari,color=Ink,fontSize=20.sp,lineHeight=32.sp,modifier=Modifier.padding(top=5.dp))
+   Text(entry.iast,color=Gold,fontSize=15.sp,lineHeight=24.sp,modifier=Modifier.padding(top=6.dp))
+   val translation=if(language=="fr")entry.french else entry.english
+   Text(translation.ifBlank{if(language=="fr")"Traduction française à intégrer pour ce passage." else "English translation not available for this passage."},color=Ink,fontSize=14.sp,lineHeight=22.sp,modifier=Modifier.padding(top=8.dp))
+   Divider(color=GoldSoft.copy(alpha=.28f),modifier=Modifier.padding(top=10.dp))
   }
  }
 }
