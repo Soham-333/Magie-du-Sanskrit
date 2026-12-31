@@ -1,6 +1,7 @@
 package fr.magiedusanskrit.app
 
 import android.os.Bundle
+import android.content.Context
 import android.speech.tts.TextToSpeech
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -38,6 +39,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
+import org.json.JSONArray
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -87,6 +90,9 @@ class MainActivity:ComponentActivity(){
  var tab by remember{mutableIntStateOf(0)}
  var selectedStotra by remember{mutableIntStateOf(-1)}
  var selectedText by remember{mutableIntStateOf(-1)}
+ var selectedChapter by remember{mutableIntStateOf(0)}
+ val appContext=LocalContext.current
+ val gitaVerses=remember(appContext){loadGitaVerses(appContext)}
  val pagerState=rememberPagerState(initialPage=0,pageCount={5})
  val pagerScope=rememberCoroutineScope()
  LaunchedEffect(pagerState.currentPage){tab=pagerState.currentPage}
@@ -145,11 +151,11 @@ class MainActivity:ComponentActivity(){
      }
      1->{
       val textTitles=listOf("Bhagavad Gītā","Māṇḍūkya Upaniṣad","Kaṭha Upaniṣad","Yoga Sūtra de Patañjali")
-      val textDetails=if(language=="fr") listOf("18 chapitres · 700 versets","12 mantras","2 adhyāya · 6 vallī","4 pāda · environ 195 sūtra") else listOf("18 chapters · 700 verses","12 mantras","2 parts · 6 vallīs","4 pādas · about 195 sūtras")
+      val textDetails=if(language=="fr") listOf("18 chapitres · 700 versets","12 mantras","2 adhyāya · 6 vallī","4 pāda · 196 sūtra · recension suivie") else listOf("18 chapters · 700 verses","12 mantras","2 adhyāyas · 6 vallīs","4 pādas · 196 sūtras · selected recension")
       if(selectedText<0){
        Heading(if(language=="fr")"Textes sacrés" else "Sacred texts",if(language=="fr")"Textes sanskrits, translittération IAST et traduction." else "Sanskrit texts, IAST transliteration and translation.")
        textTitles.forEachIndexed{index,name->
-        Card(Modifier.fillMaxWidth().padding(vertical=5.dp).clickable{selectedText=index},shape=RoundedCornerShape(14.dp),colors=CardDefaults.cardColors(containerColor=Panel)){
+        Card(Modifier.fillMaxWidth().padding(vertical=5.dp).clickable{selectedText=index;selectedChapter=0},shape=RoundedCornerShape(14.dp),colors=CardDefaults.cardColors(containerColor=Panel)){
          Row(Modifier.fillMaxWidth().padding(15.dp),verticalAlignment=Alignment.CenterVertically){
           Text(when(index){0->"ॐ";1->"म";2->"क";else->"योग"},color=Gold,fontSize=24.sp,fontWeight=FontWeight.Medium,modifier=Modifier.padding(end=14.dp))
           Column(Modifier.weight(1f)){Text(name,color=Ink,fontSize=16.sp,fontWeight=FontWeight.SemiBold);Text(textDetails[index],color=Muted,fontSize=12.sp)}
@@ -157,39 +163,56 @@ class MainActivity:ComponentActivity(){
          }
         }
        }
+       Text(if(language=="fr")"Les textes sont présentés selon leurs éditions de référence. Les variantes de recension sont signalées." else "Texts follow their reference editions. Recensional variants are identified.",color=Muted,fontSize=11.sp,modifier=Modifier.padding(top=14.dp))
       }else{
        Row(verticalAlignment=Alignment.CenterVertically){
-        IconButton(onClick={selectedText=-1}){Icon(Icons.Default.ArrowBack,null,tint=Gold)}
+        IconButton(onClick={selectedText=-1;selectedChapter=0}){Icon(Icons.Default.ArrowBack,null,tint=Gold)}
         Text(textTitles[selectedText],color=Gold,fontSize=19.sp,fontWeight=FontWeight.Bold)
        }
-       Text(if(language=="fr")"Sanskrit · devanāgarī" else "Sanskrit · Devanāgarī",color=Muted,fontSize=12.sp)
        when(selectedText){
         0->{
-         Text("अथ प्रथमोऽध्यायः । अर्जुनविषादयोगः",color=Gold,fontSize=15.sp,modifier=Modifier.padding(top=10.dp))
-         Text("धृतराष्ट्र उवाच ।\\nधर्मक्षेत्रे कुरुक्षेत्रे समवेता युयुत्सवः ।\\nमामकाः पाण्डवाश्चैव किमकुर्वत सञ्जय ॥ १ ॥",color=Ink,fontSize=19.sp,lineHeight=31.sp,modifier=Modifier.padding(top=8.dp))
-         Text("dhṛtarāṣṭra uvāca |\\ndharmakṣetre kurukṣetre samavetā yuyutsavaḥ |\\nmāmakāḥ pāṇḍavāś caiva kim akurvata sañjaya || 1 ||",color=Gold,fontSize=15.sp,lineHeight=25.sp,modifier=Modifier.padding(top=8.dp))
-         Text(if(language=="fr")"Dhṛtarāṣṭra dit :\\nSur le champ du Dharma, à Kurukṣetra, rassemblés et désireux de combattre, qu’ont fait mes fils et les fils de Pāṇḍu, ô Sañjaya ?" else "Dhṛtarāṣṭra said: On the field of Dharma, at Kurukṣetra, gathered and eager for battle, what did my sons and the sons of Pāṇḍu do, O Sañjaya?",color=Ink,fontSize=15.sp,lineHeight=23.sp,modifier=Modifier.padding(top=10.dp))
-        }
-        1->{
-         Text("माण्डूक्योपनिषत् · मन्त्र १",color=Gold,fontSize=15.sp,modifier=Modifier.padding(top=10.dp))
-         Text("ॐ इत्येतदक्षरमिदं सर्वं तस्योपव्याख्यानं भूतं भवद् भविष्यदिति सर्वमोङ्कार एव । यच्चान्यत् त्रिकालातीतं तदप्योङ्कार एव ॥ १ ॥",color=Ink,fontSize=19.sp,lineHeight=31.sp,modifier=Modifier.padding(top=8.dp))
-         Text("oṃ ity etad akṣaram idaṃ sarvaṃ tasyopavyākhyānaṃ bhūtaṃ bhavad bhaviṣyad iti sarvam oṃkāra eva | yac cānyat trikālātītaṃ tad apy oṃkāra eva || 1 ||",color=Gold,fontSize=15.sp,lineHeight=25.sp,modifier=Modifier.padding(top=8.dp))
-         Text(if(language=="fr")"Om : cette syllabe est tout cet univers. Voici son explication : tout ce qui fut, tout ce qui est et tout ce qui sera est véritablement Om. Et ce qui dépasse les trois temps est également Om." else "Om: this syllable is all this. Its explanation follows: all that is past, present and future is truly Om. And that which transcends the three times is also Om.",color=Ink,fontSize=15.sp,lineHeight=23.sp,modifier=Modifier.padding(top=10.dp))
-        }
-        2->{
-         Text("कठोपनिषत् · प्रथमाध्यायः · प्रथमवल्ली · मन्त्र १",color=Gold,fontSize=15.sp,modifier=Modifier.padding(top=10.dp))
-         Text("ॐ उशन् ह वै वाजश्रवसः सर्ववेदसं ददौ ।\\nतस्य ह नचिकेता नाम पुत्र आस ॥ १ ॥",color=Ink,fontSize=19.sp,lineHeight=31.sp,modifier=Modifier.padding(top=8.dp))
-         Text("oṃ uśan ha vai vājaśravasaḥ sarvavedasaṃ dadau |\\ntasya ha naciketā nāma putra āsa || 1 ||",color=Gold,fontSize=15.sp,lineHeight=25.sp,modifier=Modifier.padding(top=8.dp))
-         Text(if(language=="fr")"Vājaśravas, désireux [d’obtenir le fruit du sacrifice], donna tout ce qu’il possédait. Il avait un fils nommé Naciketas." else "Vājaśravas, wishing [for the fruit of the sacrifice], gave away all that he possessed. He had a son named Naciketas.",color=Ink,fontSize=15.sp,lineHeight=23.sp,modifier=Modifier.padding(top=10.dp))
+         val chapterNames=listOf(
+          "अर्जुनविषादयोग","साङ्ख्ययोग","कर्मयोग","ज्ञानकर्मसंन्यासयोग","कर्मसंन्यासयोग","आत्मसंयमयोग",
+          "ज्ञानविज्ञानयोग","अक्षरब्रह्मयोग","राजविद्याराजगुह्ययोग","विभूतियोग","विश्वरूपदर्शनयोग","भक्तियोग",
+          "क्षेत्रक्षेत्रज्ञविभागयोग","गुणत्रयविभागयोग","पुरुषोत्तमयोग","दैवासुरसम्पद्विभागयोग","श्रद्धात्रयविभागयोग","मोक्षसंन्यासयोग"
+         )
+         if(selectedChapter==0){
+          Heading(if(language=="fr")"Choisir un chapitre" else "Choose a chapter",if(language=="fr")"La Bhagavad Gītā · 18 chapitres" else "The Bhagavad Gītā · 18 chapters")
+          chapterNames.forEachIndexed{index,name->
+           val count=gitaVerses.count{it.chapter==index+1}
+           Card(Modifier.fillMaxWidth().padding(vertical=4.dp).clickable{selectedChapter=index+1},shape=RoundedCornerShape(12.dp),colors=CardDefaults.cardColors(containerColor=Panel)){
+            Row(Modifier.fillMaxWidth().padding(13.dp),verticalAlignment=Alignment.CenterVertically){
+             Text(String.format(Locale.ROOT,"%02d",index+1),color=Gold,fontSize=18.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(end=13.dp))
+             Column(Modifier.weight(1f)){Text(name,color=Ink,fontSize=15.sp,fontWeight=FontWeight.SemiBold);Text(if(language=="fr")"$count versets" else "$count verses",color=Muted,fontSize=11.sp)}
+             Icon(Icons.Default.ChevronRight,null,tint=Gold)
+            }
+           }
+          }
+          Text(if(language=="fr")"Édition de données : 701 entrées, avec la variante 13.1 conservée séparément selon la source. Certaines éditions présentent 700 versets." else "Data edition: 701 entries, retaining source variant 13.1 separately. Some editions present 700 verses.",color=Muted,fontSize=10.sp,modifier=Modifier.padding(vertical=12.dp))
+         }else{
+          Row(verticalAlignment=Alignment.CenterVertically){
+           IconButton(onClick={selectedChapter=0}){Icon(Icons.Default.ArrowBack,null,tint=Gold)}
+           Column(Modifier.weight(1f)){Text(if(language=="fr")"Chapitre $selectedChapter" else "Chapter $selectedChapter",color=Gold,fontSize=18.sp,fontWeight=FontWeight.Bold);Text(chapterNames[selectedChapter-1],color=Muted,fontSize=12.sp)}
+          }
+          val chapterVerses=gitaVerses.filter{it.chapter==selectedChapter}
+          chapterVerses.forEach{verse->
+           Column(Modifier.fillMaxWidth().padding(vertical=10.dp)){
+            Text(verse.chapter.toString()+"."+verse.verse,color=Gold,fontSize=12.sp,fontWeight=FontWeight.Bold)
+            Text(verse.devanagari,color=Ink,fontSize=20.sp,lineHeight=32.sp,modifier=Modifier.padding(top=5.dp))
+            Text(verse.iast,color=Gold,fontSize=15.sp,lineHeight=24.sp,modifier=Modifier.padding(top=6.dp))
+            val translation=if(language=="fr")verse.french else verse.english
+            Text(translation.ifBlank{if(language=="fr")"Traduction française à intégrer pour ce passage." else "English translation not available for this passage."},color=Ink,fontSize=14.sp,lineHeight=22.sp,modifier=Modifier.padding(top=8.dp))
+            Divider(color=GoldSoft.copy(alpha=.28f),modifier=Modifier.padding(top=10.dp))
+           }
+          }
+          Text(if(language=="fr")"Traduction anglaise attribuée à Śrī Purohit Swami (édition historique). Traduction française de Burnouf : intégration en cours." else "English translation attributed to Śrī Purohit Swami (historical edition).",color=Muted,fontSize=10.sp,modifier=Modifier.padding(vertical=12.dp))
+         }
         }
         else->{
-         Text("पातञ्जलयोगसूत्रम् · समाधिपादः",color=Gold,fontSize=15.sp,modifier=Modifier.padding(top=10.dp))
-         Text("अथ योगानुशासनम् ॥ १.१ ॥\\nयोगश्चित्तवृत्तिनिरोधः ॥ १.२ ॥",color=Ink,fontSize=19.sp,lineHeight=31.sp,modifier=Modifier.padding(top=8.dp))
-         Text("atha yogānuśāsanam || 1.1 ||\\nyogaś citta-vṛtti-nirodhaḥ || 1.2 ||",color=Gold,fontSize=15.sp,lineHeight=25.sp,modifier=Modifier.padding(top=8.dp))
-         Text(if(language=="fr")"1.1 Voici maintenant l’enseignement du yoga.\\n1.2 Le yoga est la cessation des fluctuations de l’esprit." else "1.1 Now, the instruction of yoga.\\n1.2 Yoga is the cessation of the fluctuations of the mind.",color=Ink,fontSize=15.sp,lineHeight=23.sp,modifier=Modifier.padding(top=10.dp))
+         Heading(textTitles[selectedText],if(language=="fr")"L’édition complète de ce texte est en cours d’intégration." else "The complete edition of this text is being integrated.")
+         Text(if(language=="fr")"Le corpus sanskrit et sa translittération seront affichés ici passage par passage, avec la traduction dans la langue choisie." else "The Sanskrit corpus and its transliteration will appear here passage by passage, with translation in the selected language.",color=Muted,fontSize=13.sp,lineHeight=21.sp)
         }
        }
-       Text(if(language=="fr")"Échantillon de présentation — le corpus complet sera ajouté et relu par sections." else "Display sample — the complete corpus will be added and proofread in sections.",color=Muted,fontSize=11.sp,modifier=Modifier.padding(top=18.dp,bottom=12.dp))
       }
      }
      3->{
@@ -292,6 +315,34 @@ class MainActivity:ComponentActivity(){
    }
   }
  }
+}
+
+private data class GitaVerse(
+ val chapter:Int,
+ val verse:Int,
+ val reference:String,
+ val devanagari:String,
+ val iast:String,
+ val english:String,
+ val french:String
+)
+private fun loadGitaVerses(context:Context):List<GitaVerse>{
+ return try{
+  val raw=context.assets.open("bhagavad_gita.json").bufferedReader(Charsets.UTF_8).use{it.readText()}
+  val array=JSONArray(raw)
+  (0 until array.length()).mapNotNull{index->
+   val item=array.optJSONObject(index)?:return@mapNotNull null
+   GitaVerse(
+    chapter=item.optInt("chapter"),
+    verse=item.optInt("verse"),
+    reference=item.optString("reference"),
+    devanagari=item.optString("devanagari").trim(),
+    iast=item.optString("iast").trim(),
+    english=item.optString("english").trim(),
+    french=item.optString("french").trim()
+   )
+  }.sortedWith(compareBy<GitaVerse>{it.chapter}.thenBy{it.verse})
+ }catch(_:Exception){emptyList()}
 }
 @Composable private fun TraditionalNavMark(index:Int){
  Box(Modifier.size(28.dp),contentAlignment=Alignment.Center){
