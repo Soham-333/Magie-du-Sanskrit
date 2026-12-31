@@ -64,18 +64,66 @@ jobs:
                   image.verify()
               print(f"Verified WebP: {path}")
           PY
-      - name: Restore Darshan historical portraits
+      - name: Restore Darshan gallery images
         run: |
           mkdir -p app/src/main/res/drawable-nodpi
-          curl -L --fail --silent --show-error "https://upload.wikimedia.org/wikipedia/commons/8/8d/Sri_Anandamayi_Ma.jpg" -o app/src/main/res/drawable-nodpi/anandamayi_young.jpg
-          curl -L --fail --silent --show-error "https://upload.wikimedia.org/wikipedia/commons/3/3f/Paramahansa_Yogananda_Standard_Pose.jpg" -o app/src/main/res/drawable-nodpi/yogananda_portrait.jpg
+          python - <<'PY'
+          import urllib.request, urllib.parse
+          from pathlib import Path
+          files = {
+            "babaji_classic": "Babaji.jpg",
+            "babaji_maha": "Mahaavtar Babaji Maharaj.jpg",
+            "babaji_amulet": "Mahavatar Babaji amulet 01.jpg",
+            "babaji_temple": "Mahavatar Babaji Temple in Dunagiri, Uttarakhand.jpg",
+            "durga_classic": "Durga.png",
+            "durga_ravi_varma": "Goddess Durga by Raja Ravi Varma.jpg",
+            "durga_mahishasura": "Mahishasura-Mardini Durga.jpg",
+            "durga_idol": "Durga IDOL.jpg",
+            "anandamayi_young": "Ma Anandamayi.jpg",
+            "anandamayi_sri": "Sri Anandamayi Ma.jpg",
+            "anandamayi_drawing": "Anandamayi ma.jpg",
+            "anandamayi_yogananda": "Paramahansa-Yogananda-with-Anandamayi-Ma.jpg",
+            "anandamayi_bholanath": "Paramahansa-Yogananda-Anandamayi-Ma-Bholanath.jpg",
+            "yogananda_portrait": "Paramahansa Yogananda.jpg",
+            "yogananda_standard": "Paramahansa Yogananda Standard Pose.jpg",
+            "yogananda_with_book": "Paramahansa-Yogananda-with-book.jpg",
+            "yogananda_signature": "Paramhansa-Yogananda.png",
+          }
+          for name, filename in files.items():
+              url = "https://commons.wikimedia.org/wiki/Special:FilePath/" + urllib.parse.quote(filename) + "?width=1400"
+              req = urllib.request.Request(url, headers={"User-Agent":"MagieDuSanskrit/1.0 (Android app image gallery)"})
+              with urllib.request.urlopen(req, timeout=60) as response:
+                  data = response.read()
+              if len(data) < 4000:
+                  raise RuntimeError(f"Image download too small: {filename}")
+              ext = ".png" if filename.lower().endswith(".png") else ".jpg"
+              Path(f"app/src/main/res/drawable-nodpi/{name}{ext}").write_bytes(data)
+              print(f"Downloaded {name}: {len(data)} bytes")
+          # The same historical joint portrait is also displayed in the Yogananda gallery.
+          import shutil
+          base=Path("app/src/main/res/drawable-nodpi")
+          shutil.copyfile(base/"anandamayi_yogananda.jpg", base/"yogananda_anandamayi.jpg")
+          # Use the traditional Babaji portrait as the lead image, and the existing Durga
+          # artwork as the lead placeholder until the user's exact uploaded photo can be
+          # transferred into the repository's binary assets.
+          shutil.copyfile(base/"babaji_classic.jpg", base/"babaji_user.jpg")
+          shutil.copyfile(base/"durga_tiger_photo.webp", base/"durga_user.webp")
+          PY
           python - <<'PY'
           from PIL import Image
-          for name in ("anandamayi_young", "yogananda_portrait"):
-              path = f"app/src/main/res/drawable-nodpi/{name}.jpg"
-              with Image.open(path) as image:
-                  image.verify()
-              print(f"Verified historical portrait: {path}")
+          from pathlib import Path
+          root=Path("app/src/main/res/drawable-nodpi")
+          names=("babaji_classic","babaji_maha","babaji_amulet","babaji_temple",
+                 "durga_classic","durga_ravi_varma","durga_mahishasura","durga_idol",
+                 "anandamayi_young","anandamayi_sri","anandamayi_drawing",
+                 "anandamayi_yogananda","anandamayi_bholanath",
+                 "yogananda_portrait","yogananda_standard","yogananda_with_book",
+                 "yogananda_signature","yogananda_anandamayi")
+          for name in names:
+              paths=list(root.glob(name+".jpg"))+list(root.glob(name+".png"))
+              if not paths: raise FileNotFoundError(name)
+              with Image.open(paths[0]) as image: image.verify()
+          print("Darshan gallery assets verified")
           PY
       - run: gradle --no-daemon :app:assembleDebug
       - uses: actions/upload-artifact@v4
