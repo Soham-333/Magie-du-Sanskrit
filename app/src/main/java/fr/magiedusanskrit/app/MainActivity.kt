@@ -151,11 +151,44 @@ class MainActivity:ComponentActivity(){
       Spacer(Modifier.height(12.dp))
      }
      4->{
-      Heading("Darshan",if(language=="fr")"Galerie de figures spirituelles." else "Gallery of spiritual figures.")
-      DarshanCard(R.drawable.durga_tiger_photo,if(language=="fr")"Mā Durgā" else "Mā Durgā",if(language=="fr")"La Mère divine" else "The Divine Mother")
-      DarshanCard(R.drawable.babaji_meditation_photo,"Mahāvatār Bābājī",if(language=="fr")"Le mahāyogī de l’Himalaya" else "The Himalayan mahāyogi")
-      DarshanCard(R.drawable.anandamayi_young,"Mā Ānandamayī",if(language=="fr")"Photographie de jeunesse" else "Youth photograph")
-      DarshanCard(R.drawable.yogananda_portrait,"Paramahaṃsa Yogananda",if(language=="fr")"Portrait" else "Portrait")
+      var fullscreenImage by remember { mutableStateOf<Pair<Int,String>?>(null) }
+      Heading("Darshan",if(language=="fr")"Galerie de figures spirituelles — touche une image pour l’agrandir." else "Gallery of spiritual figures — tap an image to enlarge.")
+      DarshanGallerySection("Mahāvatār Bābājī", listOf(
+       DarshanImage(R.drawable.babaji_user,"Mahāvatār Bābājī — image fournie"),
+       DarshanImage(R.drawable.babaji_classic,"Portrait traditionnel de Bābājī"),
+       DarshanImage(R.drawable.babaji_maha,"Bābājī"),
+       DarshanImage(R.drawable.babaji_amulet,"Portrait de Bābājī"),
+       DarshanImage(R.drawable.babaji_temple,"Temple de Bābājī à Dunagiri")
+      )){fullscreenImage=it}
+      DarshanGallerySection("Mā Durgā", listOf(
+       DarshanImage(R.drawable.durga_user,"Mā Durgā — image fournie"),
+       DarshanImage(R.drawable.durga_classic,"Mā Durgā"),
+       DarshanImage(R.drawable.durga_ravi_varma,"Durgā — Raja Ravi Varma"),
+       DarshanImage(R.drawable.durga_mahishasura,"Durgā Mahishāsuramardinī"),
+       DarshanImage(R.drawable.durga_idol,"Mā Durgā")
+      )){fullscreenImage=it}
+      DarshanGallerySection("Mā Ānandamayī", listOf(
+       DarshanImage(R.drawable.anandamayi_young,"Mā Ānandamayī — jeune"),
+       DarshanImage(R.drawable.anandamayi_sri,"Mā Ānandamayī"),
+       DarshanImage(R.drawable.anandamayi_drawing,"Portrait dessiné de Mā Ānandamayī"),
+       DarshanImage(R.drawable.anandamayi_yogananda,"Mā Ānandamayī et Yogananda"),
+       DarshanImage(R.drawable.anandamayi_bholanath,"Mā Ānandamayī, Bholanath et Yogananda")
+      )){fullscreenImage=it}
+      DarshanGallerySection("Paramahaṃsa Yogananda", listOf(
+       DarshanImage(R.drawable.yogananda_portrait,"Paramahaṃsa Yogananda"),
+       DarshanImage(R.drawable.yogananda_standard,"Yogananda — portrait traditionnel"),
+       DarshanImage(R.drawable.yogananda_with_book,"Yogananda avec l’Autobiographie d’un yogi"),
+       DarshanImage(R.drawable.yogananda_signature,"Yogananda"),
+       DarshanImage(R.drawable.yogananda_anandamayi,"Yogananda et Mā Ānandamayī")
+      )){fullscreenImage=it}
+      fullscreenImage?.let{(imageId,caption)->
+       androidx.compose.ui.window.Dialog(onDismissRequest={fullscreenImage=null},properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false)){
+        Box(Modifier.fillMaxSize().background(Color.Black).clickable{fullscreenImage=null},contentAlignment=Alignment.Center){
+         Image(painterResource(imageId),contentDescription=caption,contentScale=ContentScale.Fit,modifier=Modifier.fillMaxSize().padding(12.dp))
+         Text("×",color=Color.White,fontSize=34.sp,modifier=Modifier.align(Alignment.TopEnd).padding(18.dp))
+        }
+       }
+      }
      }
      2->{
       if(selectedStotra<0){
@@ -245,14 +278,17 @@ class MainActivity:ComponentActivity(){
 @Composable private fun Heading(title:String,subtitle:String){Text(title,fontSize=24.sp,fontWeight=FontWeight.Bold,color=Ink);Text(subtitle,fontSize=13.sp,color=Muted,modifier=Modifier.padding(top=4.dp,bottom=15.dp))}
 @Composable private fun InfoCard(title:String,body:String){Card(Modifier.fillMaxWidth().padding(vertical=7.dp).border(1.dp,GoldSoft,RoundedCornerShape(14.dp)),shape=RoundedCornerShape(14.dp),colors=CardDefaults.cardColors(containerColor=Panel)){Column(Modifier.padding(15.dp)){Text(title,color=Gold,fontSize=11.sp,fontWeight=FontWeight.Bold);Text(body,color=Ink,fontSize=14.sp,modifier=Modifier.padding(top=4.dp))}}}
 
-@Composable private fun DarshanCard(imageId:Int,title:String,subtitle:String){
- val portrait=painterResource(id=imageId)
- Card(Modifier.fillMaxWidth().padding(vertical=7.dp),shape=RoundedCornerShape(16.dp),colors=CardDefaults.cardColors(containerColor=Panel)){
-  Column{
-   Image(portrait,contentDescription=title,contentScale=ContentScale.Fit,modifier=Modifier.fillMaxWidth().heightIn(max=420.dp).background(Color(0xFF101114)))
-   Column(Modifier.padding(horizontal=15.dp,vertical=12.dp)){
-    Text(title,color=Ink,fontSize=18.sp,fontWeight=FontWeight.SemiBold)
-    Text(subtitle,color=Muted,fontSize=12.sp,modifier=Modifier.padding(top=3.dp))
+
+private data class DarshanImage(val id:Int,val caption:String)
+@Composable private fun DarshanGallerySection(title:String,images:List<DarshanImage>,onSelect:(Pair<Int,String>)->Unit){
+ Text(title,color=Gold,fontSize=19.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=16.dp,bottom=8.dp))
+ LazyVerticalGrid(columns=GridCells.Fixed(2),modifier=Modifier.fillMaxWidth().height(((images.size+1)/2*190).dp),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalArrangement=Arrangement.spacedBy(8.dp),userScrollEnabled=false){
+  items(images){entry->
+   Card(Modifier.fillMaxWidth().height(182.dp).clickable{onSelect(entry.id to entry.caption)},shape=RoundedCornerShape(12.dp),colors=CardDefaults.cardColors(containerColor=Panel)){
+    Column{
+     Image(painterResource(entry.id),contentDescription=entry.caption,contentScale=ContentScale.Fit,modifier=Modifier.fillMaxWidth().weight(1f).background(Color(0xFF101114)))
+     Text(entry.caption,color=Ink,fontSize=11.sp,maxLines=2,modifier=Modifier.padding(7.dp))
+    }
    }
   }
  }
