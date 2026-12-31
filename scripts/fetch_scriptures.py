@@ -11,6 +11,7 @@ import json
 import re
 import sys
 import time
+import unicodedata
 from urllib.error import HTTPError
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
@@ -130,7 +131,9 @@ def fetch_muller_katha() -> dict[tuple[int, int], str]:
     # Wikisource headings are not consistently rendered as h2/h3/h4, so parse
     # the visible text stream and split strictly on the six vallī headings.
     text = re.sub(r"\s+", " ", root.get_text(" ", strip=True))
-    heading_pattern = re.compile(r"\b(first|second|third|fourth|fifth|sixth)\s+vall[îi]\b", re.I)
+    text = unicodedata.normalize("NFKD", text)
+    text = "".join(char for char in text if not unicodedata.combining(char))
+    heading_pattern = re.compile(r"\b(first|second|third|fourth|fifth|sixth)\s+valli\b", re.I)
     headings = list(heading_pattern.finditer(text))
     ordinal = {
         "first": 1, "second": 2, "third": 3,
