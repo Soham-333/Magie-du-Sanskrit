@@ -209,13 +209,13 @@ class MainActivity:ComponentActivity(){
             Divider(color=GoldSoft.copy(alpha=.28f),modifier=Modifier.padding(top=10.dp))
            }
           }
-          Text(if(language=="fr")"Traduction anglaise attribuée à Śrī Purohit Swami (édition historique). Traduction française de Burnouf : intégration en cours." else "English translation attributed to Śrī Purohit Swami (historical edition).",color=Muted,fontSize=10.sp,modifier=Modifier.padding(vertical=12.dp))
+          Text(if(language=="fr")"Traduction anglaise attribuée à Śrī Purohit Swami. Français : É.-L. Burnouf (1861), avec quatre passages traduits par Chidakasha lorsque la numérotation de cette édition diffère." else "English translation attributed to Śrī Purohit Swami. French: É.-L. Burnouf (1861), with four Chidakasha renderings where the edition numbering differs.",color=Muted,fontSize=10.sp,modifier=Modifier.padding(vertical=12.dp))
          }
         }
         1->{
          Heading("Māṇḍūkya Upaniṣad",if(language=="fr")"Atharvaveda · 12 mantras" else "Atharvaveda · 12 mantras")
          ScriptureEntryList(mandukyaEntries,language)
-         Text(if(language=="fr")"Traduction anglaise : Robert Ernest Hume, 1921. Traduction française à établir." else "English translation: Robert Ernest Hume, 1921.",color=Muted,fontSize=10.sp,modifier=Modifier.padding(vertical=12.dp))
+         Text(if(language=="fr")"Traductions française et anglaise originales Chidakasha, d’après les douze mantras sanskrits ; comparées à R. E. Hume (1921)." else "Original Chidakasha French and English renderings based on the twelve Sanskrit mantras; compared with R. E. Hume (1921).",color=Muted,fontSize=10.sp,modifier=Modifier.padding(vertical=12.dp))
         }
         2->{
          Heading("Kaṭha Upaniṣad",if(language=="fr")"Kṛṣṇa Yajurveda · deux adhyāya, six vallī" else "Kṛṣṇa Yajurveda · two adhyāyas, six vallīs")
@@ -245,7 +245,7 @@ class MainActivity:ComponentActivity(){
           Row(verticalAlignment=Alignment.CenterVertically){IconButton(onClick={selectedSubgroup=0}){Icon(Icons.Default.ArrowBack,null,tint=Gold)};Text(if(language=="fr")"Adhyāya $selectedChapter · Vallī $selectedSubgroup" else "Adhyāya $selectedChapter · Vallī $selectedSubgroup",color=Gold,fontSize=15.sp,fontWeight=FontWeight.Bold)}
           ScriptureEntryList(kathaEntries.filter{it.group==selectedChapter&&it.subgroup==selectedSubgroup},language)
          }
-         Text(if(language=="fr")"Le corpus source conserve 119 mantras principaux et une invocation de paix finale numérotée 2.3.19 dans cette édition." else "The source corpus retains 119 main mantras and a final peace invocation numbered 2.3.19 in this edition.",color=Muted,fontSize=10.sp,modifier=Modifier.padding(vertical=12.dp))
+         Text(if(language=="fr")"Le corpus compte 119 mantras principaux et une invocation de paix finale (2.3.19). Traduction anglaise : F. Max Müller (1884) ; traduction française originale Chidakasha." else "The corpus contains 119 principal mantras and a closing peace invocation (2.3.19). English: F. Max Müller (1884); French: original Chidakasha rendering.",color=Muted,fontSize=10.sp,modifier=Modifier.padding(vertical=12.dp))
         }
         else->{
          Heading("Yoga Sūtra de Patañjali",if(language=="fr")"Quatre pāda · 196 sūtra dans l’édition suivie" else "Four pādas · 196 sūtras in the selected edition")
@@ -266,7 +266,7 @@ class MainActivity:ComponentActivity(){
           Row(verticalAlignment=Alignment.CenterVertically){IconButton(onClick={selectedChapter=0}){Icon(Icons.Default.ArrowBack,null,tint=Gold)};Text(padaNames[selectedChapter-1],color=Gold,fontSize=18.sp,fontWeight=FontWeight.Bold)}
           ScriptureEntryList(yogaEntries.filter{it.group==selectedChapter},language)
          }
-         Text(if(language=="fr")"Texte translittéré à partir de la source ITRANS ; traduction anglaise attribuée à Swami Vivekananda, Rāja Yoga (1896). La traduction française complète reste à établir." else "IAST/Devanāgarī converted from the ITRANS source. English rendering attributed to Swami Vivekananda, Rāja Yoga (1896).",color=Muted,fontSize=10.sp,modifier=Modifier.padding(vertical=12.dp))
+         Text(if(language=="fr")"Texte et IAST issus de la source ITRANS ; traduction anglaise attribuée à Swami Vivekananda, Rāja Yoga (1896) ; traduction française originale Chidakasha, établie à partir des sūtra." else "IAST/Devanāgarī converted from the ITRANS source. English rendering attributed to Swami Vivekananda, Rāja Yoga (1896).",color=Muted,fontSize=10.sp,modifier=Modifier.padding(vertical=12.dp))
         }
        }
       }
