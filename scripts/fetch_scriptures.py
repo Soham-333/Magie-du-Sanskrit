@@ -188,6 +188,10 @@ MANDUKYA_ENGLISH = {
     12: "The fourth is without a sound-element, beyond worldly dealings, the cessation of phenomena, auspicious and non-dual. Thus Om is truly the Self. One who knows this enters the Self through the Self."
 }
 
+KATHA_ENGLISH_EXCEPTIONS = {
+    "2.3.19": "May we be protected together. May we be nourished together. May we work together with great energy. May our study be luminous and free from hostility. Om, peace, peace, peace."
+}
+
 KATHA_FRENCH = {
     "1.1.1": "Vājaśravas, désireux d'obtenir les fruits du sacrifice, donna tous ses biens. Il avait un fils nommé Naciketas.",
     "1.1.2": "Alors que les dons destinés aux prêtres étaient emmenés, la foi entra dans le cœur de Naciketas, encore enfant, et il se mit à réfléchir.",
@@ -651,6 +655,9 @@ def main() -> None:
         entry["english_source"] = "Original English rendering by Chidakasha, based on the Sanskrit text; compared with R. E. Hume (1921)."
     if len(mandukya) != 12:
         raise RuntimeError("Māṇḍūkya source count is not 12")
+    missing_mandukya = [e["reference"] for e in mandukya if not e["english"] or not e["french"]]
+    if len(mandukya) != 12 or missing_mandukya:
+        raise RuntimeError(f"Māṇḍūkya corpus incomplete: {missing_mandukya}")
     write_json("mandukya_upanishad.json", mandukya)
 
     katha = fetch_upanishad("katha", 120)
@@ -658,7 +665,7 @@ def main() -> None:
     for entry in katha:
         global_valli = (entry["group"] - 1) * 3 + entry["subgroup"]
         key = f"{entry['group']}.{entry['subgroup']}.{entry['number']}"
-        entry["english"] = katha_en.get((global_valli, entry["number"]), "")
+        entry["english"] = katha_en.get((global_valli, entry["number"]), KATHA_ENGLISH_EXCEPTIONS.get(key, ""))
         entry["french"] = KATHA_FRENCH.get(key, "")
         entry["french_source"] = "Traduction française originale Chidakasha, d’après le sanskrit." if entry["french"] else ""
     if len(katha) != 120:
@@ -666,9 +673,14 @@ def main() -> None:
     missing_katha_fr = [e["reference"] for e in katha if not e["french"]]
     missing_katha_en = [e["reference"] for e in katha if not e["english"]]
     print(f"Kaṭha translations: French missing {len(missing_katha_fr)} {missing_katha_fr}; English missing {len(missing_katha_en)} {missing_katha_en}", flush=True)
+    if missing_katha_fr or missing_katha_en:
+        raise RuntimeError("Kaṭha corpus is not fully bilingual; see missing references above.")
     write_json("katha_upanishad.json", katha)
 
     yoga = build_yoga_sutras()
+    missing_yoga = [e["reference"] for e in yoga if not e["english"] or not e["french"] or not e["devanagari"] or not e["iast"]]
+    if len(yoga) != 196 or missing_yoga:
+        raise RuntimeError(f"Yoga Sūtra corpus incomplete: {missing_yoga}")
     write_json("yoga_sutras.json", yoga)
 
     # Reuse the GPL-3 licenses of the two source corpora and record every edition.
