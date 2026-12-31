@@ -6,8 +6,8 @@ android {
         applicationId = "fr.magiedusanskrit.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 31
-        versionName = "0.5.16"
+        versionCode = 32
+        versionName = "0.5.17"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
