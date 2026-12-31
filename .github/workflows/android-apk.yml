@@ -92,9 +92,6 @@ jobs:
             "anandamayi_yogananda": ("Paramahansa-Yogananda-with-Anandamayi-Ma.jpg", "jpg"),
             "anandamayi_bholanath": ("Paramahansa-Yogananda-Anandamayi-Ma-Bholanath.jpg", "jpg"),
             "yogananda_portrait": ("Paramahansa Yogananda Standard Pose.jpg", "jpg"),
-            "yogananda_standard": ("Paramahansa-Yogananda-meditates.jpg", "jpg"),
-            "yogananda_signature": ("Paramahansa-Yogananda-with-Luther-Burbank.jpg", "jpg"),
-            "yogananda_anandamayi": ("Paramahansa-Yogananda-with-Ramana-Maharshi.jpg", "jpg"),
           }
           UA = "MagieDuSanskrit/1.0 (Android gallery; Wikimedia Commons attribution retained)"
           def request_bytes(url, attempts=6):
@@ -134,16 +131,13 @@ jobs:
                   im.verify()
               print(f"Verified {name}: {filename} ({len(raw)} bytes; sha1={info.get('sha1')})", flush=True)
               time.sleep(1.5)
-          # Reuse the already downloaded, distinct Yogananda–Anandamayi photograph
-          # for the fifth Yogananda slot; avoid another Wikimedia request and keep it genuine.
-          shutil.copyfile(root / "anandamayi_yogananda.jpg", root / "yogananda_with_book.jpg")
           shutil.copyfile(root / "babaji_meditation_photo.webp", root / "babaji_user.webp")
           shutil.copyfile(root / "durga_tiger_photo.webp", root / "durga_user.webp")
           groups = {
               "Babaji": ["babaji_user.webp", "babaji_classic.jpg", "babaji_maha.jpg", "babaji_amulet.jpg", "babaji_temple.jpg"],
               "Durga": ["durga_user.webp", "durga_classic.png", "durga_ravi_varma.jpg", "durga_mahishasura.jpg", "durga_idol.jpg"],
               "Anandamayi": ["anandamayi_young.jpg", "anandamayi_sri.jpg", "anandamayi_drawing.jpg", "anandamayi_yogananda.jpg", "anandamayi_bholanath.jpg"],
-              "Yogananda": ["yogananda_portrait.jpg", "yogananda_standard.jpg", "yogananda_with_book.jpg", "yogananda_signature.jpg", "yogananda_anandamayi.jpg"],
+              "Yogananda": ["yogananda_portrait.jpg", "anandamayi_yogananda.jpg", "anandamayi_bholanath.jpg"],
           }
           for group, names in groups.items():
               hashes = []
@@ -154,9 +148,9 @@ jobs:
                   with Image.open(path) as im:
                       im.verify()
                   hashes.append(hashlib.sha256(path.read_bytes()).hexdigest())
-              if len(set(hashes)) != 5:
+              if len(set(hashes)) != len(names):
                   raise RuntimeError(f"{group} gallery contains duplicate image files: {names}")
-              print(f"{group}: 5 distinct, valid images verified", flush=True)
+              print(f"{group}: {len(names)} distinct, valid images verified", flush=True)
           PY
       - run: gradle --no-daemon :app:assembleDebug
       - uses: actions/upload-artifact@v4
