@@ -143,7 +143,7 @@ class MainActivity:ComponentActivity(){
 
      }
      1->{
-       Heading("Bhagavad Gītā",if(language=="fr")"Texte sanskrit et traduction." else "Sanskrit text and translation.")
+       Heading("Bhagavad Gītā & Upaniṣad",if(language=="fr")"La Bhagavad Gītā et une sélection d’Upaniṣad." else "The Bhagavad Gītā and a selection of Upaniṣads.")
        // Page volontairement laissée vide : les versets seront ajoutés ultérieurement.
      }
      3->{
@@ -248,6 +248,10 @@ class MainActivity:ComponentActivity(){
  }
 }
 @Composable private fun TraditionalNavMark(index:Int){
+ if(index==1){
+  Text("ॐ",color=Gold,fontSize=27.sp,fontWeight=FontWeight.Medium,lineHeight=29.sp)
+  return
+ }
  Canvas(Modifier.size(27.dp)){
   val w=size.width
   val h=size.height
