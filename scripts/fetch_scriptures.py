@@ -166,39 +166,48 @@ def fetch_hume_mandukya() -> dict[int, str]:
     url = "https://www.unitiveknowledge.org/library/texts/mandukya-hume/mandukya"
     soup = parse_wikisource_html(url)
     root = soup.select_one("main") or soup.select_one("article") or soup
-    text = root.get_text("\n", strip=True)
+    lines = [re.sub(r"\s+", " ", line).strip() for line in root.get_text("\n", strip=True).splitlines()]
     found: dict[int, str] = {}
-    # Hume's verse numbers are standalone list markers in this reading transcription.
-    lines = [re.sub(r"\s+", " ", line).strip() for line in text.splitlines()]
-    current = None
+    current: int | None = None
     buffer: list[str] = []
+
+    def store() -> None:
+        nonlocal buffer, current
+        if current is not None:
+            passage = " ".join(buffer).strip()
+            if passage:
+                found[current] = passage
+        buffer = []
+
+    marker_pattern = re.compile(r"^(\d{1,2})\.\s+\1$")
+    heading_prefixes = (
+        "The mystic symbolism of the word",
+        "(a) identified with",
+        "(b) representing in its phonetic",
+        "Copy link to verse",
+    )
     for line in lines:
-        match = re.match(r"^(\d{1,2})\.?\s*$", line)
-        if match:
-            if current is not None and buffer:
-                found[current] = " ".join(buffer).strip()
-            candidate = int(match.group(1))
+        marker = marker_pattern.match(line)
+        if marker:
+            store()
+            candidate = int(marker.group(1))
             current = candidate if 1 <= candidate <= 12 else None
-            buffer = []
             continue
-        # The page prints headings between numbered passages; keep only prose after verse 1.
-        if current is not None and line and not line.startswith("Copy link"):
-            if not line.startswith("The mystic symbolism") and not line.startswith("(b) representing"):
-                buffer.append(line)
-    if current is not None and buffer:
-        found[current] = " ".join(buffer).strip()
-    if len(found) < 12:
-        # Fallback: parse numbered anchors and the prose that follows each one.
-        raw = get_text(url)
-        soup = BeautifulSoup(raw, "html.parser")
-        text = (soup.select_one("main") or soup).get_text(" ", strip=True)
-        for n in range(1, 13):
-            marker = re.search(rf"(?:^|\s){n}\.\s+", text)
-            if not marker:
-                continue
-            end = re.search(rf"\s{n+1}\.\s+", text[marker.end():]) if n < 12 else None
-            stop = marker.end() + end.start() if end else len(text)
-            found[n] = text[marker.end():stop].strip()
+        if current is None or not line:
+            continue
+        if line == f"Copy link to verse {current}":
+            store()
+            current = None
+            continue
+        if any(line.startswith(prefix) for prefix in heading_prefixes):
+            continue
+        # The site may split one passage over several HTML blocks; join them as one
+        # translation while keeping every passage number anchored to its own marker.
+        buffer.append(line)
+    store()
+    if set(found) != set(range(1, 13)):
+        missing = sorted(set(range(1, 13)) - set(found))
+        raise RuntimeError(f"Hume Mandukya extraction incomplete; missing numbered passages: {missing}")
     return found
 
 def parse_js_array(source: str, key: str) -> list:
