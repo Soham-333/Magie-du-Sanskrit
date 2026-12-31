@@ -307,7 +307,8 @@ KATHA_FRENCH = {
     "2.3.15": "Lorsque tous les nœuds du cœur sont tranchés ici-bas, le mortel devient immortel : tel est l'enseignement.",
     "2.3.16": "Il existe cent et une artères du cœur. L'une monte jusqu'au sommet de la tête ; par elle, celui qui s'élève atteint l'immortel. Les autres conduisent vers différentes destinées.",
     "2.3.17": "Le Puruṣa, de la taille d'un pouce, le Soi intérieur, demeure toujours au cœur des hommes. Qu'on l'extraie du corps avec fermeté, comme on tire la moelle d'un roseau. Qu'on le connaisse comme lumineux et immortel.",
-    "2.3.18": "Ayant reçu de la Mort cette connaissance et l'enseignement complet du yoga, Naciketas fut libéré du désir et de la mort, et atteignit Brahman. Il en sera de même pour quiconque connaît ainsi le Soi."
+    "2.3.18": "Ayant reçu de la Mort cette connaissance et l'enseignement complet du yoga, Naciketas fut libéré du désir et de la mort, et atteignit Brahman. Il en sera de même pour quiconque connaît ainsi le Soi.",
+    "2.3.19": "Qu’il nous protège ensemble. Qu’il nous nourrisse ensemble. Puissions-nous accomplir ensemble de grandes choses. Que notre étude soit lumineuse et que nous ne nous querellions jamais. Om, paix, paix, paix."
 }
 
 MANDUKYA_FRENCH = {
@@ -662,6 +663,9 @@ def main() -> None:
         entry["french_source"] = "Traduction française originale Chidakasha, d’après le sanskrit." if entry["french"] else ""
     if len(katha) != 120:
         raise RuntimeError("Kaṭha source count is not 120")
+    missing_katha_fr = [e["reference"] for e in katha if not e["french"]]
+    missing_katha_en = [e["reference"] for e in katha if not e["english"]]
+    print(f"Kaṭha translations: French missing {len(missing_katha_fr)} {missing_katha_fr}; English missing {len(missing_katha_en)} {missing_katha_en}", flush=True)
     write_json("katha_upanishad.json", katha)
 
     yoga = build_yoga_sutras()
