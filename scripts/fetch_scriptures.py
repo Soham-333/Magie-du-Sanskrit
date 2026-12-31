@@ -127,50 +127,56 @@ def fetch_muller_katha() -> dict[tuple[int, int], str]:
     url = "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_15/Katha-upanishad"
     soup = parse_wikisource_html(url)
     root = soup.select_one("#mw-content-text .mw-parser-output") or soup
-    sections: list[tuple[int, dict[int, str]]] = []
-    current_valli = 0
-    current: dict[int, str] = {}
-    valli_words = {
-        "first valli": 1, "second valli": 2, "third valli": 3,
-        "fourth valli": 4, "fifth valli": 5, "sixth valli": 6,
+    # Wikisource headings are not consistently rendered as h2/h3/h4, so parse
+    # the visible text stream and split strictly on the six vallī headings.
+    text = re.sub(r"\s+", " ", root.get_text(" ", strip=True))
+    heading_pattern = re.compile(r"\b(first|second|third|fourth|fifth|sixth)\s+vall[îi]\b", re.I)
+    headings = list(heading_pattern.finditer(text))
+    ordinal = {
+        "first": 1, "second": 2, "third": 3,
+        "fourth": 4, "fifth": 5, "sixth": 6,
     }
-    for node in root.find_all(["h2", "h3", "h4", "p", "li"]):
-        if node.name in ("h2", "h3", "h4"):
-            title = " ".join(node.stripped_strings).lower().replace("î", "i").replace("â", "a")
-            matched = next((v for phrase, v in valli_words.items() if phrase in title), None)
-            if matched is not None:
-                if current_valli:
-                    sections.append((current_valli, current))
-                current_valli, current = matched, {}
-            continue
-        if not current_valli:
-            continue
-        text = " ".join(node.stripped_strings)
-        if not text:
-            continue
-        pattern = re.compile(r"(?<![A-Za-z0-9])(\d{1,2})\.\s*(?=[A-Z\"'(\[])")
-        matches = list(pattern.finditer(text))
-        for ix, match in enumerate(matches):
+    result: dict[tuple[int, int], str] = {}
+    verse_pattern = re.compile(r"(?<![A-Za-z0-9])(\d{1,2})\.\s*(?=[A-Z\"'(\[])")
+    counts = {}
+    for ix, heading in enumerate(headings):
+        word = heading.group(1).lower()
+        valli = ordinal[word]
+        end = headings[ix + 1].start() if ix + 1 < len(headings) else len(text)
+        section = text[heading.end():end]
+        matches = list(verse_pattern.finditer(section))
+        passages: dict[int, str] = {}
+        for j, match in enumerate(matches):
             number = int(match.group(1))
             if number < 1 or number > 40:
                 continue
-            passage = text[match.end():(matches[ix + 1].start() if ix + 1 < len(matches) else len(text))]
+            stop = matches[j + 1].start() if j + 1 < len(matches) else len(section)
+            passage = section[match.end():stop]
             passage = re.sub(r"\s+", " ", passage).strip(" \t\r\n:;—–-")
+            # Remove remnants of page footnote markers and editorial link labels.
+            passage = re.sub(r"\[\d+\]", "", passage).strip()
             if passage:
-                current[number] = passage
-    if current_valli:
-        sections.append((current_valli, current))
-    result: dict[tuple[int, int], str] = {}
-    # Use the source edition's six-valli sequence. Missing individual text remains blank.
-    for valli, passages in sections:
-        for local, value in passages.items():
-            result[(valli, local)] = value
-    # Max Müller numbers the last three mantras of the third vallī as 18–20;
-    # the current Sanskrit source numbers these same passages 15–17.
-    if (3, 18) in result and (3, 19) in result and (3, 20) in result:
-        result[(3, 15)] = result.pop((3, 18))
-        result[(3, 16)] = result.pop((3, 19))
-        result[(3, 17)] = result.pop((3, 20))
+                passages[number] = passage
+        # Max Müller numbers the final three passages of the third vallī as 18–20;
+        # the Sanskrit source numbers these same passages as 15–17.
+        if valli == 3:
+            for old, new in ((18, 15), (19, 16), (20, 17)):
+                if old in passages:
+                    passages[new] = passages.pop(old)
+        counts[valli] = len(passages)
+        for number, passage in passages.items():
+            result[(valli, number)] = passage
+
+    expected = {1: 29, 2: 25, 3: 17, 4: 15, 5: 15, 6: 18}
+    print(f"Max Müller Katha English sections: {counts}", flush=True)
+    missing = [
+        f"{valli}.{number}"
+        for valli, count in expected.items()
+        for number in range(1, count + 1)
+        if (valli, number) not in result
+    ]
+    if missing:
+        raise RuntimeError(f"Max Müller Katha English extraction incomplete: {missing}")
     return result
 
 MANDUKYA_ENGLISH = {
