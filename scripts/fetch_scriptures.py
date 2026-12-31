@@ -586,6 +586,13 @@ def build_yoga_sutras() -> list[dict]:
         raise RuntimeError(f"Expected 196 Yoga Sutras, received {len(result)}")
     return result
 
+GITA_FRENCH_EXCEPTIONS = {
+    "3.6": "Celui qui réfrène les organes d'action tout en laissant son mental se fixer sur les objets des sens est un être égaré ; il est appelé hypocrite.",
+    "12.16": "Celui qui n'attend rien, qui est pur et habile, impartial, libre de trouble et qui renonce à toute entreprise intéressée, ce dévot m'est cher.",
+    "13.35": "Ceux qui, par l'œil de la connaissance, discernent ainsi la différence entre le champ et le connaisseur du champ, et comprennent la libération des êtres hors de la nature matérielle, atteignent le Suprême.",
+    "17.23": "Om Tat Sat est considéré comme la triple désignation de Brahman. Par elle furent autrefois institués les brahmanes, les Veda et les sacrifices."
+}
+
 def enrich_gita() -> None:
     path = ASSETS / "bhagavad_gita.json"
     if not path.exists():
@@ -617,8 +624,14 @@ def enrich_gita() -> None:
         french_map = pages.get(chapter, {})
         # Burnouf's 1861 edition omits the later-recension question sometimes numbered 13.1.
         lookup = number - 1 if chapter == 13 and 1 not in french_map else number
-        verse["french"] = french_map.get(lookup, "")
-        verse["french_source"] = "É.-L. Burnouf, 1861" if verse["french"] else ""
+        burnouf = french_map.get(lookup, "")
+        verse["french"] = burnouf or GITA_FRENCH_EXCEPTIONS.get(verse["reference"], "")
+        if burnouf:
+            verse["french_source"] = "É.-L. Burnouf, 1861"
+        elif verse["reference"] in GITA_FRENCH_EXCEPTIONS:
+            verse["french_source"] = "Traduction française originale Chidakasha, d’après le sanskrit."
+        else:
+            verse["french_source"] = ""
     missing = sum(1 for verse in verses if not verse.get("french"))
     if missing:
         print("Gita French passages still missing:", [v["reference"] for v in verses if not v.get("french")], flush=True)
