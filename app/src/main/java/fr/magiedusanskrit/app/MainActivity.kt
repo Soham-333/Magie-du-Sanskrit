@@ -173,7 +173,7 @@ class MainActivity:ComponentActivity(){
         1->{
          Text("माण्डूक्योपनिषत् · मन्त्र १",color=Gold,fontSize=15.sp,modifier=Modifier.padding(top=10.dp))
          Text("ॐ इत्येतदक्षरमिदं सर्वं तस्योपव्याख्यानं भूतं भवद् भविष्यदिति सर्वमोङ्कार एव । यच्चान्यत् त्रिकालातीतं तदप्योङ्कार एव ॥ १ ॥",color=Ink,fontSize=19.sp,lineHeight=31.sp,modifier=Modifier.padding(top=8.dp))
-         Text("oṃ ity etad akṣaram idaṃ sarvaṃ tasy opavyākhyānaṃ bhūtaṃ bhavad bhaviṣyad iti sarvam oṃkāra eva | yac cānyat trikālātītaṃ tad apy oṃkāra eva || 1 ||",color=Gold,fontSize=15.sp,lineHeight=25.sp,modifier=Modifier.padding(top=8.dp))
+         Text("oṃ ity etad akṣaram idaṃ sarvaṃ tasyopavyākhyānaṃ bhūtaṃ bhavad bhaviṣyad iti sarvam oṃkāra eva | yac cānyat trikālātītaṃ tad apy oṃkāra eva || 1 ||",color=Gold,fontSize=15.sp,lineHeight=25.sp,modifier=Modifier.padding(top=8.dp))
          Text(if(language=="fr")"Om : cette syllabe est tout cet univers. Voici son explication : tout ce qui fut, tout ce qui est et tout ce qui sera est véritablement Om. Et ce qui dépasse les trois temps est également Om." else "Om: this syllable is all this. Its explanation follows: all that is past, present and future is truly Om. And that which transcends the three times is also Om.",color=Ink,fontSize=15.sp,lineHeight=23.sp,modifier=Modifier.padding(top=10.dp))
         }
         2->{
