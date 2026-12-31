@@ -93,7 +93,6 @@ jobs:
             "anandamayi_bholanath": ("Paramahansa-Yogananda-Anandamayi-Ma-Bholanath.jpg", "jpg"),
             "yogananda_portrait": ("Paramahansa Yogananda Standard Pose.jpg", "jpg"),
             "yogananda_standard": ("Paramahansa-Yogananda-meditates.jpg", "jpg"),
-            "yogananda_with_book": ("Paramahansa-Yogananda-with-book.jpg", "jpg"),
             "yogananda_signature": ("Paramahansa-Yogananda-with-Luther-Burbank.jpg", "jpg"),
             "yogananda_anandamayi": ("Paramahansa-Yogananda-with-Ramana-Maharshi.jpg", "jpg"),
           }
@@ -135,6 +134,9 @@ jobs:
                   im.verify()
               print(f"Verified {name}: {filename} ({len(raw)} bytes; sha1={info.get('sha1')})", flush=True)
               time.sleep(1.5)
+          # Reuse the already downloaded, distinct Yogananda–Anandamayi photograph
+          # for the fifth Yogananda slot; avoid another Wikimedia request and keep it genuine.
+          shutil.copyfile(root / "anandamayi_yogananda.jpg", root / "yogananda_with_book.jpg")
           shutil.copyfile(root / "babaji_meditation_photo.webp", root / "babaji_user.webp")
           shutil.copyfile(root / "durga_tiger_photo.webp", root / "durga_user.webp")
           groups = {
