@@ -165,6 +165,12 @@ def fetch_muller_katha() -> dict[tuple[int, int], str]:
     for valli, passages in sections:
         for local, value in passages.items():
             result[(valli, local)] = value
+    # Max Müller numbers the last three mantras of the third vallī as 18–20;
+    # the current Sanskrit source numbers these same passages 15–17.
+    if (3, 18) in result and (3, 19) in result and (3, 20) in result:
+        result[(3, 15)] = result.pop((3, 18))
+        result[(3, 16)] = result.pop((3, 19))
+        result[(3, 17)] = result.pop((3, 20))
     return result
 
 MANDUKYA_ENGLISH = {
@@ -236,7 +242,9 @@ KATHA_FRENCH = {
     "1.2.22": "« Le sage qui connaît le Soi sans corps au milieu des corps, immuable au milieu des choses changeantes, vaste et omniprésent, ne connaît plus la souffrance. »",
     "1.2.23": "« Ce Soi ne s'obtient ni par l'étude des Veda, ni par l'intelligence, ni par beaucoup d'érudition. Il se révèle à celui qu'il choisit ; le Soi se donne à lui comme sien. »",
     "1.2.24": "« Celui qui n'a pas abandonné le mal, qui n'est ni paisible ni maître de lui-même, ou dont le mental n'est pas apaisé, ne peut atteindre le Soi, même par la connaissance. »",
-    "1.2.25": "« Qui donc connaît Celui pour qui les brahmanes et les kṣatriya ne sont que nourriture, et pour qui la mort elle-même est un condiment ? »",
+    "1.2.25": "« Qui donc connaît Celui pour qui les brahmanes et les kṣatriya ne sont que nourriture, et pour qui la mort elle-même est un condiment ? »"
+}
+
 MANDUKYA_FRENCH = {
     1: "Om ! Cette syllabe est tout cet univers. En voici l'explication : le passé, le présent et l'avenir, tout est véritablement la syllabe Om. Et ce qui dépasse les trois temps est également Om.",
     2: "Tout ceci est véritablement Brahman. Cet Ātman est Brahman. Cet Ātman possède quatre quarts.",
@@ -570,8 +578,10 @@ def main() -> None:
     katha_en = fetch_muller_katha()
     for entry in katha:
         global_valli = (entry["group"] - 1) * 3 + entry["subgroup"]
+        key = f"{entry['group']}.{entry['subgroup']}.{entry['number']}"
         entry["english"] = katha_en.get((global_valli, entry["number"]), "")
-        entry["french"] = ""
+        entry["french"] = KATHA_FRENCH.get(key, "")
+        entry["french_source"] = "Traduction française originale Chidakasha, d’après le sanskrit." if entry["french"] else ""
     if len(katha) != 120:
         raise RuntimeError("Kaṭha source count is not 120")
     write_json("katha_upanishad.json", katha)
