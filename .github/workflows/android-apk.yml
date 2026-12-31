@@ -1,4 +1,4 @@
-name: Build Magie du Sanskrit APK
+name: Build Chidakasha APK
 on:
   push:
     branches: [main]
@@ -25,6 +25,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Magie-du-Sanskrit-0.5.20
+          name: Chidakasha-0.5.24
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
