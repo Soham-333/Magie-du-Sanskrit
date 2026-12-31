@@ -135,6 +135,8 @@ def fetch_muller_katha() -> dict[tuple[int, int], str]:
     text = "".join(char for char in text if not unicodedata.combining(char))
     heading_pattern = re.compile(r"\b(first|second|third|fourth|fifth|sixth)\s+valli\b", re.I)
     headings = list(heading_pattern.finditer(text))
+    print(f"Max Müller source text length: {len(text)}; preview: {text[:500]}", flush=True)
+    print(f"Max Müller Vallī headings: {[m.group(0) for m in headings]}", flush=True)
     ordinal = {
         "first": 1, "second": 2, "third": 3,
         "fourth": 4, "fifth": 5, "sixth": 6,
