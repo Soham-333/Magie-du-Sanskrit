@@ -137,9 +137,10 @@ def fetch_muller_katha() -> dict[tuple[int, int], str]:
     for block in root.find_all(["p", "div", "h2", "h3", "h4", "h5", "h6", "li"]):
         block.insert_before(" ")
         block.insert_after(" ")
-    text = re.sub(r"\\s+", " ", root.get_text("", strip=False).strip())
-    text = unicodedata.normalize("NFKD", text)
-    text = "".join(char for char in text if not unicodedata.combining(char))
+    text = re.sub(r"\s+", " ", root.get_text("", strip=False).strip())
+    # Keep Max Muller's scholarly diacritics; removing combining marks silently
+    # turns names into unaccented and misleading forms.
+    text = unicodedata.normalize("NFC", text)
     heading_pattern = re.compile(r"\b(first|second|third|fourth|fifth|sixth)\s+valli\b", re.I)
     headings = list(heading_pattern.finditer(text))
     print(f"Max Müller source text length: {len(text)}; preview: {text[:500]}", flush=True)
