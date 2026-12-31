@@ -13,6 +13,7 @@ import sys
 import time
 from urllib.error import HTTPError
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
@@ -64,12 +65,10 @@ def write_json(name: str, data: list[dict]) -> None:
     print(f"{name}: {len(data)} records, {target.stat().st_size} bytes")
 
 def fetch_upanishad(work: str, count: int) -> list[dict]:
-    records = []
-    for number in range(1, count + 1):
+    def load_one(number: int) -> dict:
         url = f"{UPANISHAD_RAW}/data/{work}/{number}/index.json"
         item = json.loads(get_text(url))
-        ref = item.get("reference", {})
-        records.append({
+        return {
             "group": int(item.get("adhyaya", 1) or 1),
             "subgroup": int(item.get("valli", 1) or 1),
             "number": int(item.get("number_in_valli", item.get("number", number)) or number),
@@ -80,7 +79,14 @@ def fetch_upanishad(work: str, count: int) -> list[dict]:
             "english": "",
             "french": "",
             "kind": item.get("kind", "mantra"),
-        })
+        }
+
+    # Fetch a small bounded batch concurrently; executor.map preserves source order.
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        records = list(pool.map(load_one, range(1, count + 1)))
+    if len(records) != count or any(not r["devanagari"] or not r["iast"] for r in records):
+        raise RuntimeError(f"Incomplete Sanskrit/IAST source for {work}: {len(records)} records")
+    print(f"{work}: retrieved {len(records)} Sanskrit/IAST records", flush=True)
     return records
 
 def parse_wikisource_html(url: str) -> BeautifulSoup:
