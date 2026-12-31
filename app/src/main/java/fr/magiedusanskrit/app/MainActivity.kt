@@ -138,7 +138,6 @@ class MainActivity:ComponentActivity(){
         Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){Text(if(isSelected&&cardFlipped){if(startWithRoman)letter.glyph else letter.roman}else{if(startWithRoman)letter.roman else letter.glyph},fontSize=if(startWithRoman)18.sp else 23.sp,color=if(isSelected)Color(0xFFFFE7C3) else Ink,textAlign=TextAlign.Center)}
        }
       }}
-      if(selected in letters){Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End){IconButton(onClick={tab=1;pagerScope.launch{pagerState.animateScrollToPage(1)}}){Icon(Icons.Default.Create,contentDescription="Écrire",tint=Red)}}}
 
      }
      1->{
