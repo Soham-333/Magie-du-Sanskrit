@@ -64,6 +64,11 @@ jobs:
                   image.verify()
               print(f"Verified WebP: {path}")
           PY
+      - name: Seed fallback portraits for Darshan
+        run: |
+          mkdir -p app/src/main/res/drawable-nodpi
+          curl -L --fail --silent --show-error "https://upload.wikimedia.org/wikipedia/commons/8/8d/Sri_Anandamayi_Ma.jpg" -o app/src/main/res/drawable-nodpi/anandamayi_young.jpg
+          curl -L --fail --silent --show-error "https://upload.wikimedia.org/wikipedia/commons/3/3f/Paramahansa_Yogananda_Standard_Pose.jpg" -o app/src/main/res/drawable-nodpi/yogananda_portrait.jpg
       - name: Restore Darshan gallery images
         run: |
           mkdir -p app/src/main/res/drawable-nodpi
