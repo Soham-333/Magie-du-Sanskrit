@@ -103,7 +103,7 @@ class MainActivity:ComponentActivity(){
  var reviewDirection by remember{mutableStateOf("write")}
  var reviewRevealed by remember{mutableStateOf(false)}
  val reviewLetter=allLetters[reviewIndex%allLetters.size]
- val tabs=if(language=="fr")listOf("Découvrir","Progrès","Jai Ma","Mantra","Darshan")else listOf("Explore","Progress","Jai Ma","Mantra","Darshan")
+ val tabs=if(language=="fr")listOf("Accueil","Bhagavad Gītā","Jai Ma","Mantra","Darshan")else listOf("Home","Bhagavad Gītā","Jai Ma","Mantra","Darshan")
  MaterialTheme(colorScheme=darkColorScheme(primary=Red,secondary=Gold,background=Ivory,surface=Panel,onSurface=Ink)){
   Scaffold(containerColor=Ivory,topBar={
    Box(Modifier.fillMaxWidth().height(220.dp).background(Dark).statusBarsPadding()){
@@ -118,7 +118,7 @@ class MainActivity:ComponentActivity(){
     }
     Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(1.dp).background(Gold))
    }
-  },bottomBar={NavigationBar(containerColor=Dark){tabs.forEachIndexed{index,label->NavigationBarItem(selected=tab==index,onClick={tab=index;pagerScope.launch{pagerState.animateScrollToPage(index)}},icon={if(index==2) TridentMark() else Icon(when(index){0->Icons.Default.AutoStories;1->Icons.Default.BarChart;3->Icons.Default.MusicNote;else->Icons.Default.Collections},null)},label={Text(label,fontSize=10.sp)},colors=NavigationBarItemDefaults.colors(selectedIconColor=Gold,selectedTextColor=Gold,unselectedIconColor=Color.LightGray,unselectedTextColor=Color.LightGray,indicatorColor=Color(0xFF75141A)))}}}){
+  },bottomBar={NavigationBar(containerColor=Dark){tabs.forEachIndexed{index,label->NavigationBarItem(selected=tab==index,onClick={tab=index;pagerScope.launch{pagerState.animateScrollToPage(index)}},icon={if(index==2) TridentMark() else Icon(when(index){0->Icons.Default.Home;1->Icons.Default.MenuBook;3->Icons.Default.Spa;4->Icons.Default.Collections;else->Icons.Default.SelfImprovement},null)},label={Text(label,fontSize=10.sp)},colors=NavigationBarItemDefaults.colors(selectedIconColor=Gold,selectedTextColor=Gold,unselectedIconColor=Color.LightGray,unselectedTextColor=Color.LightGray,indicatorColor=Color(0xFF75141A)))}}}){
    HorizontalPager(state=pagerState,modifier=Modifier.fillMaxSize().padding(it),beyondViewportPageCount=1,pageSpacing=0.dp){
     page->
     Column(Modifier.fillMaxSize().padding(horizontal=16.dp).verticalScroll(rememberScrollState())){
@@ -143,10 +143,8 @@ class MainActivity:ComponentActivity(){
 
      }
      1->{
-       Heading(if(language=="fr")"Ton parcours" else "Your progress",if(language=="fr")"Chaque caractère compte." else "Every character counts.")
-       InfoCard(if(language=="fr")"Caractères travaillés" else "Characters practised",practiced.toString())
-       InfoCard("Version","0.5.24 · identité Chidakasha")
-       Text(if(language=="fr")"La progression et les exercices seront enrichis dans les prochaines versions." else "Progress and exercises will be expanded in future versions.",color=Muted)
+       Heading("Bhagavad Gītā",if(language=="fr")"Texte sanskrit et traduction." else "Sanskrit text and translation.")
+       // Page volontairement laissée vide : les versets seront ajoutés ultérieurement.
      }
      3->{
       Heading(if(language=="fr")"Mantra" else "Mantra",if(language=="fr")"Espace dédié à la pratique des mantras." else "A dedicated space for mantra practice.")
