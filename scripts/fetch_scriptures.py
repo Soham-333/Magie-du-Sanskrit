@@ -176,16 +176,16 @@ def fetch_hume_mandukya() -> dict[int, str]:
         soup = BeautifulSoup(raw, "html.parser")
         text = (soup.select_one("main") or soup).get_text(" ", strip=True)
         for n in range(1, 13):
-            marker = re.search(rf"(?:^|\\s){n}\\.\\s+", text)
+            marker = re.search(rf"(?:^|\s){n}\.\s+", text)
             if not marker:
                 continue
-            end = re.search(rf"\\s{n+1}\\.\\s+", text[marker.end():]) if n < 12 else None
+            end = re.search(rf"\s{n+1}\.\s+", text[marker.end():]) if n < 12 else None
             stop = marker.end() + end.start() if end else len(text)
             found[n] = text[marker.end():stop].strip()
     return found
 
 def parse_js_array(source: str, key: str) -> list:
-    match = re.search(r'patanjali_data\\["' + re.escape(key) + r'"\\]\\s*=\\s*(\\[\\[.*?\\]\\]);', source, re.S)
+    match = re.search(r'patanjali_data\["' + re.escape(key) + r'"\]\s*=\s*(\[\[.*?\]\]);', source, re.S)
     if not match:
         raise RuntimeError(f"Could not locate patanjali_data[{key}]")
     return json.loads(match.group(1))
@@ -206,10 +206,10 @@ def build_yoga_sutras() -> list[dict]:
         if len(sanskrit_padas[pada]) != expected[pada] or len(vivekananda_padas[pada]) != expected[pada]:
             raise RuntimeError(f"Unexpected sutra count in pāda {pada + 1}")
         for number, (itrans, english) in enumerate(zip(sanskrit_padas[pada], vivekananda_padas[pada]), 1):
-            clean = re.sub(r"\\s*\\|\\|\\s*\\d+\\s*\\|\\|\\s*", "", itrans).strip()
+            clean = re.sub(r"\s*\|\|\s*\d+\s*\|\|\s*", "", itrans).strip()
             devanagari = transliterate(clean, ITRANS, DEVANAGARI)
             iast = transliterate(clean, ITRANS, IAST)
-            english = re.sub(r"^\\d+\\.\\s*", "", english.strip())
+            english = re.sub(r"^\d+\.\s*", "", english.strip())
             result.append({
                 "group": pada + 1, "subgroup": 0, "number": number,
                 "reference": f"{pada + 1}.{number}",
@@ -260,7 +260,8 @@ def main() -> None:
     katha = fetch_upanishad("katha", 120)
     katha_en = fetch_muller_katha()
     for entry in katha:
-        entry["english"] = katha_en.get((entry["subgroup"], entry["number"]), "")
+        global_valli = (entry["group"] - 1) * 3 + entry["subgroup"]
+        entry["english"] = katha_en.get((global_valli, entry["number"]), "")
         entry["french"] = ""
     if len(katha) != 120:
         raise RuntimeError("Kaṭha source count is not 120")
