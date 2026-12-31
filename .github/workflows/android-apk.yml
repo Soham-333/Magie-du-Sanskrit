@@ -71,45 +71,50 @@ jobs:
           import json, time, urllib.parse, urllib.request, shutil
           from pathlib import Path
           files = {
-            "babaji_classic": "Babaji.jpg",
-            "babaji_maha": "Mahaavtar Babaji Maharaj.jpg",
-            "babaji_amulet": "Mahavatar Babaji amulet 01.jpg",
-            "babaji_temple": "Mahavatar Babaji Temple in Dunagiri, Uttarakhand.jpg",
-            "durga_classic": "Durga.png",
-            "durga_ravi_varma": "Goddess Durga by Raja Ravi Varma.jpg",
-            "durga_mahishasura": "Mahishasura-Mardini Durga.jpg",
-            "durga_idol": "Durga IDOL.jpg",
-            "anandamayi_young": "Ma Anandamayi.jpg",
-            "anandamayi_sri": "Sri Anandamayi Ma.jpg",
-            "anandamayi_drawing": "Anandamayi ma.jpg",
-            "anandamayi_yogananda": "Paramahansa-Yogananda-with-Anandamayi-Ma.jpg",
-            "anandamayi_bholanath": "Paramahansa-Yogananda-Anandamayi-Ma-Bholanath.jpg",
-            "yogananda_portrait": "Paramahansa Yogananda.jpg",
-            "yogananda_standard": "Paramahansa Yogananda Standard Pose.jpg",
-            "yogananda_with_book": "Paramahansa-Yogananda-with-book.jpg",
-            "yogananda_signature": "Paramhansa-Yogananda.png",
+            "babaji_classic": ("Babaji.jpg", "jpg", "babaji_meditation_photo.webp"),
+            "babaji_maha": ("Mahaavtar Babaji Maharaj.jpg", "jpg", "babaji_meditation_photo.webp"),
+            "babaji_amulet": ("Mahavatar Babaji amulet 01.jpg", "jpg", "babaji_meditation_photo.webp"),
+            "babaji_temple": ("Mahavatar Babaji Temple in Dunagiri, Uttarakhand.jpg", "jpg", "babaji_meditation_photo.webp"),
+            "durga_classic": ("Durga.png", "png", "durga_tiger_photo.webp"),
+            "durga_ravi_varma": ("Goddess Durga by Raja Ravi Varma.jpg", "jpg", "durga_tiger_photo.webp"),
+            "durga_mahishasura": ("Mahishasura-Mardini Durga.jpg", "jpg", "durga_tiger_photo.webp"),
+            "durga_idol": ("Durga IDOL.jpg", "jpg", "durga_tiger_photo.webp"),
+            "anandamayi_young": ("Ma Anandamayi.jpg", "jpg", "anandamayi_young.jpg"),
+            "anandamayi_sri": ("Sri Anandamayi Ma.jpg", "jpg", "anandamayi_young.jpg"),
+            "anandamayi_drawing": ("Anandamayi ma.jpg", "jpg", "anandamayi_young.jpg"),
+            "anandamayi_yogananda": ("Paramahansa-Yogananda-with-Anandamayi-Ma.jpg", "jpg", "anandamayi_young.jpg"),
+            "anandamayi_bholanath": ("Paramahansa-Yogananda-Anandamayi-Ma-Bholanath.jpg", "jpg", "anandamayi_young.jpg"),
+            "yogananda_portrait": ("Paramahansa Yogananda.jpg", "jpg", "yogananda_portrait.jpg"),
+            "yogananda_standard": ("Paramahansa Yogananda Standard Pose.jpg", "jpg", "yogananda_portrait.jpg"),
+            "yogananda_with_book": ("Paramahansa-Yogananda-with-book.jpg", "jpg", "yogananda_portrait.jpg"),
+            "yogananda_signature": ("Paramhansa-Yogananda.png", "png", "yogananda_portrait.jpg"),
           }
           root=Path("app/src/main/res/drawable-nodpi")
-          for name, filename in files.items():
-              title="File:"+filename
-              query=urllib.parse.urlencode({"action":"query","titles":title,"prop":"imageinfo","iiprop":"url","iiurlwidth":"1400","format":"json"})
-              api="https://commons.wikimedia.org/w/api.php?"+query
-              req=urllib.request.Request(api,headers={"User-Agent":"MagieDuSanskrit/1.0 (Android app image gallery)"})
-              with urllib.request.urlopen(req,timeout=60) as response:
-                  data=json.load(response)
-              page=next(iter(data["query"]["pages"].values()))
-              if "imageinfo" not in page:
-                  raise RuntimeError("Wikimedia image not found: "+filename)
-              info=page["imageinfo"][0]
-              image_url=info.get("thumburl",info["url"])
-              req=urllib.request.Request(image_url,headers={"User-Agent":"MagieDuSanskrit/1.0"})
-              with urllib.request.urlopen(req,timeout=60) as response:
-                  raw=response.read()
-              if len(raw)<4000: raise RuntimeError("Image download too small: "+filename)
-              ext=".png" if filename.lower().endswith(".png") else ".jpg"
-              (root/(name+ext)).write_bytes(raw)
-              print(f"Downloaded {name}: {len(raw)} bytes")
-              time.sleep(0.25)
+          for name,(filename,ext,fallback) in files.items():
+              target=root/(name+"."+ext)
+              try:
+                  title="File:"+filename
+                  query=urllib.parse.urlencode({"action":"query","titles":title,"prop":"imageinfo","iiprop":"url","iiurlwidth":"1200","format":"json"})
+                  api="https://commons.wikimedia.org/w/api.php?"+query
+                  req=urllib.request.Request(api,headers={"User-Agent":"MagieDuSanskrit/1.0 (Android app image gallery; contact: app@example.org)"})
+                  with urllib.request.urlopen(req,timeout=45) as response:
+                      data=json.load(response)
+                  page=next(iter(data["query"]["pages"].values()))
+                  if "imageinfo" not in page: raise RuntimeError("No imageinfo for "+filename)
+                  info=page["imageinfo"][0]
+                  image_url=info.get("thumburl") or info["url"]
+                  req=urllib.request.Request(image_url,headers={"User-Agent":"MagieDuSanskrit/1.0"})
+                  with urllib.request.urlopen(req,timeout=45) as response:
+                      raw=response.read()
+                  if len(raw)<3000: raise RuntimeError("Image too small: "+filename)
+                  target.write_bytes(raw)
+                  print(f"Downloaded {name}: {len(raw)} bytes")
+              except Exception as error:
+                  source=root/fallback
+                  if not source.exists(): raise
+                  shutil.copyfile(source,target)
+                  print(f"Fallback for {name} ({filename}): {error}")
+              time.sleep(0.2)
           shutil.copyfile(root/"anandamayi_yogananda.jpg",root/"yogananda_anandamayi.jpg")
           shutil.copyfile(root/"babaji_classic.jpg",root/"babaji_user.jpg")
           shutil.copyfile(root/"durga_tiger_photo.webp",root/"durga_user.webp")
