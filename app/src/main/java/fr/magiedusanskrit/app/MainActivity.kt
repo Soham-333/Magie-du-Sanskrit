@@ -118,7 +118,7 @@ class MainActivity:ComponentActivity(){
     }
     Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(1.dp).background(Gold))
    }
-  },bottomBar={NavigationBar(containerColor=Dark){tabs.forEachIndexed{index,label->NavigationBarItem(selected=tab==index,onClick={tab=index;pagerScope.launch{pagerState.animateScrollToPage(index)}},icon={if(index==2) TridentMark() else Icon(when(index){0->Icons.Default.Home;1->Icons.Default.MenuBook;3->Icons.Default.Spa;4->Icons.Default.Collections;else->Icons.Default.SelfImprovement},null)},label={Text(label,fontSize=10.sp)},colors=NavigationBarItemDefaults.colors(selectedIconColor=Gold,selectedTextColor=Gold,unselectedIconColor=Color.LightGray,unselectedTextColor=Color.LightGray,indicatorColor=Color(0xFF75141A)))}}}){
+  },bottomBar={NavigationBar(containerColor=Dark){tabs.forEachIndexed{index,label->NavigationBarItem(selected=tab==index,onClick={tab=index;pagerScope.launch{pagerState.animateScrollToPage(index)}},icon={TraditionalNavMark(index)},label={Text(label,fontSize=10.sp)},colors=NavigationBarItemDefaults.colors(selectedIconColor=Gold,selectedTextColor=Gold,unselectedIconColor=Color.LightGray,unselectedTextColor=Color.LightGray,indicatorColor=Color(0xFF75141A)))}}}){
    HorizontalPager(state=pagerState,modifier=Modifier.fillMaxSize().padding(it),beyondViewportPageCount=1,pageSpacing=0.dp){
     page->
     Column(Modifier.fillMaxSize().padding(horizontal=16.dp).verticalScroll(rememberScrollState())){
@@ -243,6 +243,53 @@ class MainActivity:ComponentActivity(){
      }
     }
    }
+   }
+  }
+ }
+}
+@Composable private fun TraditionalNavMark(index:Int){
+ Canvas(Modifier.size(27.dp)){
+  val w=size.width
+  val h=size.height
+  val gold=Gold
+  val thin=Stroke(width=1.65.dp.toPx(),cap=androidx.compose.ui.graphics.StrokeCap.Round,join=androidx.compose.ui.graphics.StrokeJoin.Round)
+  fun path(points:List<Offset>,close:Boolean=false):Path=Path().apply{
+   if(points.isNotEmpty()){moveTo(points.first().x,points.first().y);points.drop(1).forEach{lineTo(it.x,it.y)};if(close)close()}
+  }
+  when(index){
+   0->{ // lotus / home shrine
+    val p=Path().apply{
+     moveTo(w*.5f,h*.82f);cubicTo(w*.36f,h*.68f,w*.16f,h*.58f,w*.18f,h*.39f)
+     cubicTo(w*.34f,h*.38f,w*.44f,h*.51f,w*.5f,h*.64f)
+     cubicTo(w*.56f,h*.51f,w*.66f,h*.38f,w*.82f,h*.39f)
+     cubicTo(w*.84f,h*.58f,w*.64f,h*.68f,w*.5f,h*.82f)
+    }
+    drawPath(p,gold,style=thin)
+    drawLine(gold,Offset(w*.22f,h*.88f),Offset(w*.78f,h*.88f),1.5.dp.toPx())
+    drawLine(gold,Offset(w*.5f,h*.18f),Offset(w*.5f,h*.53f),1.4.dp.toPx())
+   }
+   1->{ // palm-leaf / scripture
+    val p=Path().apply{moveTo(w*.18f,h*.18f);quadraticTo(w*.5f,h*.08f,w*.82f,h*.18f);lineTo(w*.82f,h*.78f);quadraticTo(w*.5f,h*.69f,w*.18f,h*.82f);close()}
+    drawPath(p,gold,style=thin)
+    drawLine(gold,Offset(w*.5f,h*.16f),Offset(w*.5f,h*.78f),1.2.dp.toPx())
+    for(y in listOf(.34f,.48f,.62f)){drawLine(gold,Offset(w*.27f,h*y),Offset(w*.43f,h*y),1.1.dp.toPx());drawLine(gold,Offset(w*.57f,h*y),Offset(w*.73f,h*y),1.1.dp.toPx())}
+   }
+   2->{ // traditional trishula
+    val p=Path().apply{moveTo(w*.5f,h*.9f);lineTo(w*.5f,h*.27f);moveTo(w*.5f,h*.48f);cubicTo(w*.25f,h*.48f,w*.18f,h*.3f,w*.2f,h*.13f);moveTo(w*.5f,h*.48f);cubicTo(w*.75f,h*.48f,w*.82f,h*.3f,w*.8f,h*.13f);moveTo(w*.5f,h*.28f);lineTo(w*.5f,h*.1f)}
+    drawPath(p,gold,style=thin)
+    drawLine(gold,Offset(w*.34f,h*.91f),Offset(w*.66f,h*.91f),1.5.dp.toPx())
+   }
+   3->{ // japa mala
+    drawCircle(gold,radius=w*.31f,center=Offset(w*.5f,h*.48f),style=thin)
+    for(i in 0 until 12){val a=(i*30f-90f)*Math.PI/180.0;val x=w*.5f+(w*.31f)*kotlin.math.cos(a).toFloat();val y=h*.48f+(w*.31f)*kotlin.math.sin(a).toFloat();drawCircle(gold,radius=1.05.dp.toPx(),center=Offset(x,y))}
+    drawLine(gold,Offset(w*.5f,h*.79f),Offset(w*.5f,h*.92f),1.4.dp.toPx())
+    drawCircle(gold,radius=1.8.dp.toPx(),center=Offset(w*.5f,h*.94f))
+   }
+   else->{ // darshan / sacred eye
+    val p=Path().apply{moveTo(w*.08f,h*.5f);quadraticTo(w*.5f,h*.08f,w*.92f,h*.5f);quadraticTo(w*.5f,h*.92f,w*.08f,h*.5f);close()}
+    drawPath(p,gold,style=thin)
+    drawCircle(gold,radius=w*.16f,center=Offset(w*.5f,h*.5f),style=thin)
+    drawCircle(gold,radius=w*.055f,center=Offset(w*.5f,h*.5f))
    }
   }
  }
