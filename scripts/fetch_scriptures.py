@@ -205,7 +205,8 @@ def parse_js_array(source: str, key: str) -> list:
     match = re.search(r'patanjali_data\["' + re.escape(key) + r'"\]\s*=\s*(\[\[.*?\]\]);', source, re.S)
     if not match:
         raise RuntimeError(f"Could not locate patanjali_data[{key}]")
-    return json.loads(match.group(1))
+    array_text = re.sub(r",\s*([\]}])", r"\1", match.group(1))
+    return json.loads(array_text)
 
 def build_yoga_sutras() -> list[dict]:
     source = get_text(PYS_RAW)
@@ -248,7 +249,11 @@ def enrich_gita() -> None:
         query = urlencode({"action": "parse", "page": page, "prop": "text", "format": "json", "formatversion": 2, "maxlag": 5})
         api = "https://fr.wikisource.org/w/api.php?" + query
         response = json.loads(get_text(api))
-        html = response.get("parse", {}).get("text", {}).get("*", "")
+        parsed = response.get("parse", {})
+        text_value = parsed.get("text", "")
+        html = text_value if isinstance(text_value, str) else text_value.get("*", "")
+        if not html:
+            raise RuntimeError(f"Wikisource returned no parsed HTML for Bhagavad Gita chapter {chapter}: {response}")
         soup = BeautifulSoup(html, "html.parser")
         pages[chapter] = numbered_paragraphs(soup, 80)
         print(f"Burnouf French chapter {chapter}/18: {len(pages[chapter])} numbered entries", flush=True)
