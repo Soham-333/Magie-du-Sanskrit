@@ -145,7 +145,7 @@ class MainActivity:ComponentActivity(){
      1->{
        Heading(if(language=="fr")"Ton parcours" else "Your progress",if(language=="fr")"Chaque caractère compte." else "Every character counts.")
        InfoCard(if(language=="fr")"Caractères travaillés" else "Characters practised",practiced.toString())
-       InfoCard("Version","0.5.20 · bandeau compact")
+       InfoCard("Version","0.5.21 · galerie sans images factices")
        Text(if(language=="fr")"La progression et les exercices seront enrichis dans les prochaines versions." else "Progress and exercises will be expanded in future versions.",color=Muted)
      }
      3->{
@@ -155,31 +155,16 @@ class MainActivity:ComponentActivity(){
      4->{
       var fullscreenImage by remember { mutableStateOf<Pair<Int,String>?>(null) }
       Heading("Darshan",if(language=="fr")"Galerie de figures spirituelles — touche une image pour l’agrandir." else "Gallery of spiritual figures — tap an image to enlarge.")
+      // N'afficher que les fichiers photographiques réellement intégrés.
+      // Les anciennes ressources XML décoratives ont été retirées de la galerie.
       DarshanGallerySection("Mahāvatār Bābājī", listOf(
-       DarshanImage(R.drawable.babaji_user,"Mahāvatār Bābājī"),
-       DarshanImage(R.drawable.babaji_classic,"Portrait traditionnel de Bābājī"),
-       DarshanImage(R.drawable.babaji_maha,"Bābājī"),
-       DarshanImage(R.drawable.babaji_amulet,"Portrait de Bābājī"),
-       DarshanImage(R.drawable.babaji_temple,"Temple de Bābājī à Dunagiri")
+       DarshanImage(R.drawable.babaji_user,"Mahāvatār Bābājī — portrait")
       )){fullscreenImage=it}
       DarshanGallerySection("Mā Durgā", listOf(
-       DarshanImage(R.drawable.durga_user,"Mā Durgā"),
-       DarshanImage(R.drawable.durga_classic,"Mā Durgā"),
-       DarshanImage(R.drawable.durga_ravi_varma,"Durgā — Raja Ravi Varma"),
-       DarshanImage(R.drawable.durga_mahishasura,"Durgā terrassant le démon-buffle — LACMA"),
-       DarshanImage(R.drawable.durga_idol,"Mā Durgā")
+       DarshanImage(R.drawable.durga_user,"Mā Durgā — représentation")
       )){fullscreenImage=it}
       DarshanGallerySection("Mā Ānandamayī", listOf(
-       DarshanImage(R.drawable.anandamayi_young,"Mā Ānandamayī — jeune"),
-       DarshanImage(R.drawable.anandamayi_sri,"Mā Ānandamayī"),
-       DarshanImage(R.drawable.anandamayi_drawing,"Portrait dessiné de Mā Ānandamayī"),
-       DarshanImage(R.drawable.anandamayi_yogananda,"Mā Ānandamayī avec Yogananda"),
-       DarshanImage(R.drawable.anandamayi_bholanath,"Mā Ānandamayī avec Bholanath et Yogananda")
-      )){fullscreenImage=it}
-      DarshanGallerySection("Paramahaṃsa Yogananda", listOf(
-       DarshanImage(R.drawable.yogananda_portrait,"Paramahaṃsa Yogananda"),
-       DarshanImage(R.drawable.anandamayi_yogananda,"Yogananda avec Mā Ānandamayī"),
-       DarshanImage(R.drawable.anandamayi_bholanath,"Yogananda avec Bholanath et Mā Ānandamayī")
+       DarshanImage(R.drawable.anandamayi_young,"Mā Ānandamayī — portrait de jeunesse")
       )){fullscreenImage=it}
       fullscreenImage?.let{(imageId,caption)->
        var zoom by remember(imageId) { mutableFloatStateOf(1f) }
