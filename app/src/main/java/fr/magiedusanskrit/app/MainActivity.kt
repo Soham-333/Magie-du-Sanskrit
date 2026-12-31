@@ -145,7 +145,7 @@ class MainActivity:ComponentActivity(){
      1->{
        Heading(if(language=="fr")"Ton parcours" else "Your progress",if(language=="fr")"Chaque caractère compte." else "Every character counts.")
        InfoCard(if(language=="fr")"Caractères travaillés" else "Characters practised",practiced.toString())
-       InfoCard("Version","0.5.19 · galeries Darshan corrigées")
+       InfoCard("Version","0.5.20 · bandeau compact")
        Text(if(language=="fr")"La progression et les exercices seront enrichis dans les prochaines versions." else "Progress and exercises will be expanded in future versions.",color=Muted)
      }
      3->{
@@ -302,4 +302,15 @@ private data class DarshanImage(val id:Int,val caption:String)
    }
   }
  }
+}
+
+private fun stotraLines(which: Int): List<Pair<String, String>> = when (which) {
+    2 -> listOf(
+        "ॐ नमश्चण्डिकायै ।" to "oṃ namaścaṇḍikāyai |",
+        "मार्कण्डेय उवाच ।" to "mārkaṇḍeya uvāca |"
+    )
+    else -> listOf(
+        "ॐ नमश्चण्डिकायै ।" to "oṃ namaścaṇḍikāyai |",
+        "जयन्ती मङ्गला काली भद्रकाली कपालिनी । दुर्गा क्षमा शिवा धात्री स्वाहा स्वधा नमोऽस्तुते ॥" to "jayantī maṅgalā kālī bhadrakālī kapālinī | durgā kṣamā śivā dhātrī svāhā svadhā namo'stute ||"
+    )
 }
