@@ -101,7 +101,7 @@ class MainActivity:ComponentActivity(){
  var reviewDirection by remember{mutableStateOf("write")}
  var reviewRevealed by remember{mutableStateOf(false)}
  val reviewLetter=allLetters[reviewIndex%allLetters.size]
- val tabs=if(language=="fr")listOf("Découvrir","Écrire","Réviser","Progrès","Jai Ma")else listOf("Explore","Write","Review","Progress","Jai Ma")
+ val tabs=if(language=="fr")listOf("Découvrir","Progrès","Jai Ma","Mantra","Darshan")else listOf("Explore","Progress","Jai Ma","Mantra","Darshan")
  MaterialTheme(colorScheme=darkColorScheme(primary=Red,secondary=Gold,background=Ivory,surface=Panel,onSurface=Ink)){
   Scaffold(containerColor=Ivory,topBar={
    Box(Modifier.fillMaxWidth().height(190.dp).background(Dark).statusBarsPadding()){
@@ -116,7 +116,7 @@ class MainActivity:ComponentActivity(){
     }
     Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(1.dp).background(Gold))
    }
-  },bottomBar={NavigationBar(containerColor=Dark){tabs.forEachIndexed{index,label->NavigationBarItem(selected=tab==index,onClick={tab=index;pagerScope.launch{pagerState.animateScrollToPage(index)}},icon={if(index==4) TridentMark() else Icon(when(index){0->Icons.Default.AutoStories;1->Icons.Default.Create;2->Icons.Default.Style;3->Icons.Default.BarChart;else->Icons.Default.AutoStories},null)},label={Text(label,fontSize=10.sp)},colors=NavigationBarItemDefaults.colors(selectedIconColor=Gold,selectedTextColor=Gold,unselectedIconColor=Color.LightGray,unselectedTextColor=Color.LightGray,indicatorColor=Color(0xFF75141A)))}}}){
+  },bottomBar={NavigationBar(containerColor=Dark){tabs.forEachIndexed{index,label->NavigationBarItem(selected=tab==index,onClick={tab=index;pagerScope.launch{pagerState.animateScrollToPage(index)}},icon={if(index==2) TridentMark() else Icon(when(index){0->Icons.Default.AutoStories;1->Icons.Default.BarChart;3->Icons.Default.MusicNote;else->Icons.Default.Collections},null)},label={Text(label,fontSize=10.sp)},colors=NavigationBarItemDefaults.colors(selectedIconColor=Gold,selectedTextColor=Gold,unselectedIconColor=Color.LightGray,unselectedTextColor=Color.LightGray,indicatorColor=Color(0xFF75141A)))}}}){
    HorizontalPager(state=pagerState,modifier=Modifier.fillMaxSize().padding(it),beyondViewportPageCount=1,pageSpacing=0.dp){
     page->
     Column(Modifier.fillMaxSize().padding(horizontal=16.dp).verticalScroll(rememberScrollState())){
@@ -142,54 +142,25 @@ class MainActivity:ComponentActivity(){
 
      }
      1->{
-      Heading(if(language=="fr")"Atelier d’écriture" else "Writing studio",if(language=="fr")"Trace les caractères avec ton doigt." else "Trace each character with your finger.")
-      Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(5.dp)){Mode.values().forEach{m->FilterChip(selected=mode==m,onClick={mode=m;revealed=false},label={Text(if(language=="fr")m.fr else m.en,fontSize=10.sp)})}}
-      Text(selected.glyph+"   ·   "+selected.roman,fontSize=34.sp,color=Gold,fontWeight=FontWeight.Bold)
-      Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){allLetters.forEach{letter->FilterChip(selected=letter==selected,onClick={selected=letter;strokes.clear();revealed=false},label={Text(letter.glyph+" "+letter.roman,fontSize=12.sp)})}}
-      Canvas(Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xFF24262A)).border(1.dp,GoldSoft,RoundedCornerShape(18.dp)).pointerInput(mode,selected){detectDragGestures(onDragStart={point->strokes.add(listOf(point))},onDrag={change,_->change.consume();if(strokes.isNotEmpty())strokes[strokes.lastIndex]=strokes.last()+change.position})}){
-       val paint=android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply{color=android.graphics.Color.argb(105,240,221,187);textAlign=android.graphics.Paint.Align.CENTER;textSize=size.height*.58f;style=if(mode==Mode.DOTTED)android.graphics.Paint.Style.STROKE else android.graphics.Paint.Style.FILL;pathEffect=if(mode==Mode.DOTTED)android.graphics.DashPathEffect(floatArrayOf(5f,7f),0f)else null}
-       if(mode!=Mode.FREE&&(mode!=Mode.REVEAL||revealed))drawContext.canvas.nativeCanvas.drawText(selected.glyph,size.width/2,size.height*.68f,paint)
-       drawLine(Gold.copy(alpha=.35f),Offset(12f,size.height*.8f),Offset(size.width-12f,size.height*.8f))
-       strokes.forEach{points->if(points.size>1){val path=Path().apply{moveTo(points.first().x,points.first().y);points.drop(1).forEach{lineTo(it.x,it.y)}};drawPath(path,Gold,style=Stroke(width=5f))}else if(points.isNotEmpty())drawCircle(Gold,3f,points.first())}
-      }
-      Row(horizontalArrangement=Arrangement.spacedBy(7.dp)){OutlinedButton(onClick={if(strokes.isNotEmpty())strokes.removeAt(strokes.lastIndex)}){Text(if(language=="fr")"Annuler" else "Undo")};OutlinedButton(onClick={strokes.clear();revealed=false}){Text(if(language=="fr")"Effacer" else "Clear")};Button(onClick={revealed=true}){Text(if(language=="fr")"Révéler" else "Reveal")}}
-      if(revealed)InfoCard(if(language=="fr")"Comparer" else "Compare",selected.glyph+" · "+selected.roman)
-      Button(onClick={practiced++;strokes.clear();revealed=false;selected=allLetters[(allLetters.indexOf(selected)+1)%allLetters.size]},modifier=Modifier.fillMaxWidth()){Text(if(language=="fr")"Caractère suivant" else "Next character")}
-     }
-
-     2->{
-      Heading(if(language=="fr")"Réviser à l’aveugle" else "Blind review",if(language=="fr")"Retrouve la lettre sans regarder la solution." else "Recall the letter without seeing the answer.")
-      Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){listOf("glyph","roman","sound").forEach{m->FilterChip(selected=reviewMode==m,onClick={reviewMode=m;reviewRevealed=false;reviewAnswer=""},label={Text(when(m){"glyph"->"देवनागरी";"roman"->if(language=="fr")"Écriture latine" else "Latin script";else->if(language=="fr")"Son" else "Sound"})})}}
-      Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){FilterChip(selected=reviewDirection=="write",onClick={reviewDirection="write";reviewRevealed=false;reviewAnswer=""},label={Text(if(language=="fr")"Écrire" else "Write")});FilterChip(selected=reviewDirection=="speak",onClick={reviewDirection="speak";reviewRevealed=false;reviewAnswer=""},label={Text(if(language=="fr")"Prononcer" else "Speak")})}
-      Card(Modifier.fillMaxWidth().padding(vertical=10.dp).border(1.dp,GoldSoft,RoundedCornerShape(16.dp)),shape=RoundedCornerShape(16.dp),colors=CardDefaults.cardColors(containerColor=Color(0xFF24262A),contentColor=Ink)){CompositionLocalProvider(LocalContentColor provides Ink){Column(Modifier.fillMaxWidth().padding(20.dp),horizontalAlignment=Alignment.CenterHorizontally){
-       Text(if(reviewMode=="glyph")reviewLetter.glyph else if(reviewMode=="roman")reviewLetter.roman else "♫",fontSize=if(reviewMode=="glyph")72.sp else 42.sp,color=Gold)
-       if(reviewMode=="sound")Button(onClick={onSpeak(reviewLetter.glyph)}){Icon(Icons.Default.PlayArrow,null);Text(if(language=="fr")"Écouter le son" else "Play sound")}
-       if(!reviewRevealed){if(reviewDirection=="write"){
-        OutlinedTextField(value=reviewAnswer,onValueChange={reviewAnswer=it},label={Text(if(language=="fr")"Ta réponse (écriture latine ou devanāgarī)" else "Your answer (Latin script or Devanāgarī)")},modifier=Modifier.fillMaxWidth(),textStyle=MaterialTheme.typography.bodyLarge.copy(color=Ink),colors=OutlinedTextFieldDefaults.colors(focusedTextColor=Ink,unfocusedTextColor=Ink,focusedLabelColor=Gold,unfocusedLabelColor=Muted,focusedBorderColor=Gold,unfocusedBorderColor=GoldSoft,cursorColor=Gold,focusedContainerColor=Color(0xFF24262A),unfocusedContainerColor=Color(0xFF24262A)))
-        val expected=if(reviewMode=="glyph")reviewLetter.roman else reviewLetter.glyph
-        val normalized=reviewAnswer.trim().lowercase()
-        val target=expected.trim().lowercase()
-        val isCorrect=normalized==target
-        if(normalized.isNotEmpty())Text(if(isCorrect){if(language=="fr")"Bien joué !" else "Well done!"}else{if(language=="fr")"Essaie encore" else "Try again"},color=if(isCorrect)Color(0xFF247A4B) else Color(0xFF9A4B3F),fontSize=14.sp,fontWeight=FontWeight.SemiBold,modifier=Modifier.padding(top=8.dp))
-       }else Text(if(language=="fr")"Prononce à voix haute, puis révèle la solution pour t'autoévaluer." else "Say it aloud, then reveal the answer to self-assess.")
-       Button(onClick={reviewRevealed=true},modifier=Modifier.fillMaxWidth()){Text(if(language=="fr")"Révéler la réponse" else "Reveal answer")}}
-       else{Text(reviewLetter.glyph+" · "+reviewLetter.roman,fontSize=30.sp,color=Gold);Text(if(language=="fr")"Compare ta réponse et évalue-toi." else "Compare your answer and self-assess.")}
-       Button(onClick={reviewIndex=(reviewIndex+1..reviewIndex+allLetters.size).random();reviewRevealed=false;reviewAnswer=""},modifier=Modifier.fillMaxWidth()){Text(if(language=="fr")"Fiche suivante (aléatoire)" else "Next random card")}
-      }}}
-     }
-     3->{
        Heading(if(language=="fr")"Ton parcours" else "Your progress",if(language=="fr")"Chaque caractère compte." else "Every character counts.")
-       val babajiPainter=painterResource(id=R.drawable.babaji_meditation_photo)
-       Image(babajiPainter,contentDescription="Bābājī en méditation dans l’Himalaya",contentScale=ContentScale.Fit,modifier=Modifier.fillMaxWidth().aspectRatio(babajiPainter.intrinsicSize.width/babajiPainter.intrinsicSize.height).clip(RoundedCornerShape(18.dp)))
        InfoCard(if(language=="fr")"Caractères travaillés" else "Characters practised",practiced.toString())
-       InfoCard("Version","0.5.11 · interface harmonisée")
+       InfoCard("Version","0.5.14 · nouvelle navigation")
        Text(if(language=="fr")"La progression et les exercices seront enrichis dans les prochaines versions." else "Progress and exercises will be expanded in future versions.",color=Muted)
      }
+     3->{
+      Heading(if(language=="fr")"Mantra" else "Mantra",if(language=="fr")"Espace dédié à la pratique des mantras." else "A dedicated space for mantra practice.")
+      Spacer(Modifier.height(12.dp))
+     }
      4->{
+      Heading("Darshan",if(language=="fr")"Galerie de figures spirituelles." else "Gallery of spiritual figures.")
+      DarshanCard(R.drawable.durga_tiger_photo,if(language=="fr")"Mā Durgā" else "Mā Durgā",if(language=="fr")"La Mère divine" else "The Divine Mother")
+      DarshanCard(R.drawable.babaji_meditation_photo,"Mahāvatār Bābājī",if(language=="fr")"Le mahāyogī de l’Himalaya" else "The Himalayan mahāyogi")
+      DarshanCard(R.drawable.anandamayi_young,"Mā Ānandamayī",if(language=="fr")"Photographie de jeunesse" else "Youth photograph")
+      DarshanCard(R.drawable.yogananda_portrait,"Paramahaṃsa Yogananda",if(language=="fr")"Portrait" else "Portrait")
+     }
+     2->{
       if(selectedStotra<0){
         Heading("Jai Ma",if(language=="fr")"Textes traditionnels de la Durgā Saptashatī." else "Traditional texts from the Durgā Saptashatī.")
-        val durgaPainter=painterResource(id=R.drawable.durga_tiger_photo)
-        Image(durgaPainter,contentDescription="Mā Durgā avec son tigre",contentScale=ContentScale.Fit,modifier=Modifier.fillMaxWidth().aspectRatio(durgaPainter.intrinsicSize.width/durgaPainter.intrinsicSize.height).clip(RoundedCornerShape(18.dp)))
         val names=listOf("Durgā Saptaślokī","Siddha Kunjikā Stotram","Devī Kavacham","Kīlaka Stotram","Argalā Stotram")
        names.forEachIndexed{index,name->
         Card(Modifier.fillMaxWidth().padding(vertical=6.dp).clickable{selectedStotra=index},shape=RoundedCornerShape(14.dp),colors=CardDefaults.cardColors(containerColor=Panel)){
@@ -268,9 +239,22 @@ class MainActivity:ComponentActivity(){
 @Composable private fun StotraVerse(devanagari:String,iast:String){
  Column(Modifier.fillMaxWidth().padding(vertical=9.dp)){
   Text(devanagari,color=Ink,fontSize=20.sp,lineHeight=31.sp)
-  Text(iast,color=GoldSoft,fontSize=13.sp,lineHeight=21.sp,modifier=Modifier.padding(top=3.dp))
+  Text(iast,color=Gold,fontSize=17.sp,lineHeight=27.sp,modifier=Modifier.padding(top=6.dp))
   Divider(color=GoldSoft.copy(alpha=.28f),modifier=Modifier.padding(top=9.dp))
  }
 }
 @Composable private fun Heading(title:String,subtitle:String){Text(title,fontSize=24.sp,fontWeight=FontWeight.Bold,color=Ink);Text(subtitle,fontSize=13.sp,color=Muted,modifier=Modifier.padding(top=4.dp,bottom=15.dp))}
 @Composable private fun InfoCard(title:String,body:String){Card(Modifier.fillMaxWidth().padding(vertical=7.dp).border(1.dp,GoldSoft,RoundedCornerShape(14.dp)),shape=RoundedCornerShape(14.dp),colors=CardDefaults.cardColors(containerColor=Panel)){Column(Modifier.padding(15.dp)){Text(title,color=Gold,fontSize=11.sp,fontWeight=FontWeight.Bold);Text(body,color=Ink,fontSize=14.sp,modifier=Modifier.padding(top=4.dp))}}}
+
+@Composable private fun DarshanCard(imageId:Int,title:String,subtitle:String){
+ val portrait=painterResource(id=imageId)
+ Card(Modifier.fillMaxWidth().padding(vertical=7.dp),shape=RoundedCornerShape(16.dp),colors=CardDefaults.cardColors(containerColor=Panel)){
+  Column{
+   Image(portrait,contentDescription=title,contentScale=ContentScale.Fit,modifier=Modifier.fillMaxWidth().heightIn(max=420.dp).background(Color(0xFF101114)))
+   Column(Modifier.padding(horizontal=15.dp,vertical=12.dp)){
+    Text(title,color=Ink,fontSize=18.sp,fontWeight=FontWeight.SemiBold)
+    Text(subtitle,color=Muted,fontSize=12.sp,modifier=Modifier.padding(top=3.dp))
+   }
+  }
+ }
+}
