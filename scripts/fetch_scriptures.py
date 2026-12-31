@@ -161,6 +161,21 @@ def fetch_muller_katha() -> dict[tuple[int, int], str]:
             result[(valli, local)] = value
     return result
 
+MANDUKYA_ENGLISH = {
+    1: "Om is this whole universe. Its explanation is this: all that is past, present and future is truly Om; and whatever is beyond the three times is also Om.",
+    2: "All this is indeed Brahman. This Self is Brahman. This Self has four quarters.",
+    3: "The first quarter is Vaiśvānara, whose field is the waking state, whose awareness is outward, who has seven limbs and nineteen mouths, and who experiences gross objects.",
+    4: "The second quarter is Taijasa, whose field is the dream state, whose awareness is inward, who has seven limbs and nineteen mouths, and who experiences subtle objects.",
+    5: "The third quarter is Prājña, in whom the sleeper desires no desire and sees no dream. He is unified, a mass of consciousness, full of bliss and enjoying bliss; consciousness is his doorway.",
+    6: "This is the Lord of all, the knower of all, the inner ruler, the source of all; for it is the origin and dissolution of beings.",
+    7: "The fourth is neither inwardly conscious nor outwardly conscious, neither both nor a mass of consciousness, neither ordinary consciousness nor unconsciousness. It is unseen, beyond worldly dealings, ungraspable, without distinguishing mark, unthinkable and indescribable; the essence of the awareness of the one Self, the cessation of all phenomena, peaceful, auspicious and non-dual. This is the Self, to be known.",
+    8: "This very Self, considered in relation to the syllable Om, has four quarters. The sound-elements are the quarters, and the quarters are the sound-elements: A, U and M.",
+    9: "Vaiśvānara, the waking state, is the sound A, the first element, because of beginning and pervasion. One who knows this obtains all desires and becomes foremost.",
+    10: "Taijasa, the dream state, is the sound U, the second element, because of elevation and the middle position. One who knows this advances the continuity of knowledge and is treated equally; no one ignorant of Brahman is born in that lineage.",
+    11: "Prājña, the deep-sleep state, is the sound M, the third element, because of measure and absorption. One who knows this measures the whole world and becomes its place of absorption.",
+    12: "The fourth is without a sound-element, beyond worldly dealings, the cessation of phenomena, auspicious and non-dual. Thus Om is truly the Self. One who knows this enters the Self through the Self."
+}
+
 MANDUKYA_FRENCH = {
     1: "Om ! Cette syllabe est tout cet univers. En voici l'explication : le passé, le présent et l'avenir, tout est véritablement la syllabe Om. Et ce qui dépasse les trois temps est également Om.",
     2: "Tout ceci est véritablement Brahman. Cet Ātman est Brahman. Cet Ātman possède quatre quarts.",
@@ -466,6 +481,8 @@ def enrich_gita() -> None:
         verse["french"] = french_map.get(lookup, "")
         verse["french_source"] = "É.-L. Burnouf, 1861" if verse["french"] else ""
     missing = sum(1 for verse in verses if not verse.get("french"))
+    if missing:
+        print("Gita French passages still missing:", [v["reference"] for v in verses if not v.get("french")], flush=True)
     path.write_text(json.dumps(verses, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"Bhagavad Gita: {len(verses)} entries; French translation missing on {missing} passages", flush=True)
     if missing > 80:
@@ -474,11 +491,11 @@ def enrich_gita() -> None:
 def main() -> None:
     enrich_gita()
     mandukya = fetch_upanishad("mandukya", 12)
-    mandukya_en = fetch_hume_mandukya()
     for entry in mandukya:
-        entry["english"] = mandukya_en.get(entry["number"], "")
+        entry["english"] = MANDUKYA_ENGLISH.get(entry["number"], "")
         entry["french"] = MANDUKYA_FRENCH.get(entry["number"], "")
-        entry["french_source"] = "Traduction française originale Chidakasha, d’après le sanskrit, contrôlée avec Hume (1921)."
+        entry["french_source"] = "Traduction française originale Chidakasha, d’après le sanskrit."
+        entry["english_source"] = "Original English rendering by Chidakasha, based on the Sanskrit text; compared with R. E. Hume (1921)."
     if len(mandukya) != 12:
         raise RuntimeError("Māṇḍūkya source count is not 12")
     write_json("mandukya_upanishad.json", mandukya)
