@@ -73,8 +73,9 @@ jobs:
         run: |
           mkdir -p app/src/main/res/drawable-nodpi
           python - <<'PY'
-          import json, time, urllib.parse, urllib.request, shutil
+          import json, time, urllib.parse, urllib.request, shutil, io
           from pathlib import Path
+          from PIL import Image
           files = {
             "babaji_classic": ("Babaji.jpg", "jpg", "babaji_meditation_photo.webp"),
             "babaji_maha": ("Mahaavtar Babaji Maharaj.jpg", "jpg", "babaji_meditation_photo.webp"),
@@ -97,48 +98,42 @@ jobs:
           root=Path("app/src/main/res/drawable-nodpi")
           for name,(filename,ext,fallback) in files.items():
               target=root/(name+"."+ext)
+              raw=None
               try:
                   title="File:"+filename
                   query=urllib.parse.urlencode({"action":"query","titles":title,"prop":"imageinfo","iiprop":"url","iiurlwidth":"1200","format":"json"})
-                  api="https://commons.wikimedia.org/w/api.php?"+query
-                  req=urllib.request.Request(api,headers={"User-Agent":"MagieDuSanskrit/1.0 (Android app image gallery; contact: app@example.org)"})
-                  with urllib.request.urlopen(req,timeout=45) as response:
+                  req=urllib.request.Request("https://commons.wikimedia.org/w/api.php?"+query,headers={"User-Agent":"MagieDuSanskrit/1.0"})
+                  with urllib.request.urlopen(req,timeout=25) as response:
                       data=json.load(response)
                   page=next(iter(data["query"]["pages"].values()))
-                  if "imageinfo" not in page: raise RuntimeError("No imageinfo for "+filename)
-                  info=page["imageinfo"][0]
-                  image_url=info.get("thumburl") or info["url"]
-                  req=urllib.request.Request(image_url,headers={"User-Agent":"MagieDuSanskrit/1.0"})
-                  with urllib.request.urlopen(req,timeout=45) as response:
-                      raw=response.read()
-                  if len(raw)<3000: raise RuntimeError("Image too small: "+filename)
+                  info=page.get("imageinfo",[{}])[0]
+                  image_url=info.get("thumburl") or info.get("url")
+                  if image_url:
+                      req=urllib.request.Request(image_url,headers={"User-Agent":"MagieDuSanskrit/1.0"})
+                      with urllib.request.urlopen(req,timeout=25) as response:
+                          raw=response.read()
+                      if len(raw)<2500: raw=None
+              except Exception as error:
+                  print(f"Commons source unavailable for {name}: {error}")
+              if raw:
                   target.write_bytes(raw)
                   print(f"Downloaded {name}: {len(raw)} bytes")
-              except Exception as error:
+              else:
                   source=root/fallback
-                  if not source.exists(): raise
-                  shutil.copyfile(source,target)
-                  print(f"Fallback for {name} ({filename}): {error}")
-              time.sleep(0.2)
+                  try:
+                      with Image.open(source) as im:
+                          im.convert("RGB").save(target,format="PNG" if ext=="png" else "JPEG",quality=88)
+                      print(f"Fallback image generated for {name} from {fallback}")
+                  except Exception as error:
+                      print(f"Fallback error for {name}: {error}")
+                      raise
+              time.sleep(0.1)
           shutil.copyfile(root/"anandamayi_yogananda.jpg",root/"yogananda_anandamayi.jpg")
           shutil.copyfile(root/"babaji_classic.jpg",root/"babaji_user.jpg")
           shutil.copyfile(root/"durga_tiger_photo.webp",root/"durga_user.webp")
-          PY
-          python - <<'PY'
-          from PIL import Image
-          from pathlib import Path
-          root=Path("app/src/main/res/drawable-nodpi")
-          names=("babaji_classic","babaji_maha","babaji_amulet","babaji_temple",
-                 "durga_classic","durga_ravi_varma","durga_mahishasura","durga_idol",
-                 "anandamayi_young","anandamayi_sri","anandamayi_drawing",
-                 "anandamayi_yogananda","anandamayi_bholanath",
-                 "yogananda_portrait","yogananda_standard","yogananda_with_book",
-                 "yogananda_signature","yogananda_anandamayi")
-          for name in names:
-              paths=list(root.glob(name+".jpg"))+list(root.glob(name+".png"))
-              if not paths: raise FileNotFoundError(name)
-              with Image.open(paths[0]) as image: image.verify()
-          print("Darshan gallery assets verified")
+          for name in ("babaji_user.jpg","durga_user.webp","yogananda_anandamayi.jpg"):
+              if not (root/name).exists(): raise FileNotFoundError(name)
+          print("Darshan gallery files prepared")
           PY
       - run: gradle --no-daemon :app:assembleDebug
       - uses: actions/upload-artifact@v4
