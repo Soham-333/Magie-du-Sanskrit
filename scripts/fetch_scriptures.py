@@ -132,7 +132,12 @@ def fetch_muller_katha() -> dict[tuple[int, int], str]:
     root = soup.select_one("#mw-content-text .mw-parser-output") or soup
     # Wikisource headings are not consistently rendered as h2/h3/h4, so parse
     # the visible text stream and split strictly on the six vallī headings.
-    text = " ".join(node.get_text("", strip=True) for node in root.find_all(["h2", "h3", "h4", "h5", "h6", "p"]) if node.get_text(strip=True))
+    # Preserve inline spans (Wikisource splits accented names across spans), while
+    # inserting spaces only at block boundaries before extracting the plain text.
+    for block in root.find_all(["p", "div", "h2", "h3", "h4", "h5", "h6", "li"]):
+        block.insert_before(" ")
+        block.insert_after(" ")
+    text = re.sub(r"\\s+", " ", root.get_text("", strip=False).strip())
     text = unicodedata.normalize("NFKD", text)
     text = "".join(char for char in text if not unicodedata.combining(char))
     heading_pattern = re.compile(r"\b(first|second|third|fourth|fifth|sixth)\s+valli\b", re.I)
