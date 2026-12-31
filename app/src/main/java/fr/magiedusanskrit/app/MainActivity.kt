@@ -154,14 +154,14 @@ class MainActivity:ComponentActivity(){
       var fullscreenImage by remember { mutableStateOf<Pair<Int,String>?>(null) }
       Heading("Darshan",if(language=="fr")"Galerie de figures spirituelles — touche une image pour l’agrandir." else "Gallery of spiritual figures — tap an image to enlarge.")
       DarshanGallerySection("Mahāvatār Bābājī", listOf(
-       DarshanImage(R.drawable.babaji_user,"Mahāvatār Bābājī — image fournie"),
+       DarshanImage(R.drawable.babaji_user,"Mahāvatār Bābājī"),
        DarshanImage(R.drawable.babaji_classic,"Portrait traditionnel de Bābājī"),
        DarshanImage(R.drawable.babaji_maha,"Bābājī"),
        DarshanImage(R.drawable.babaji_amulet,"Portrait de Bābājī"),
        DarshanImage(R.drawable.babaji_temple,"Temple de Bābājī à Dunagiri")
       )){fullscreenImage=it}
       DarshanGallerySection("Mā Durgā", listOf(
-       DarshanImage(R.drawable.durga_user,"Mā Durgā — image fournie"),
+       DarshanImage(R.drawable.durga_user,"Mā Durgā"),
        DarshanImage(R.drawable.durga_classic,"Mā Durgā"),
        DarshanImage(R.drawable.durga_ravi_varma,"Durgā — Raja Ravi Varma"),
        DarshanImage(R.drawable.durga_mahishasura,"Durgā Mahishāsuramardinī"),
