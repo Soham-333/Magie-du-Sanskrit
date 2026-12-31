@@ -31,7 +31,6 @@ def get_bytes(url: str) -> bytes:
     req = Request(url, headers={
         "User-Agent": UA,
         "Accept": "application/json,text/html,text/plain,*/*",
-        "Accept-Encoding": "gzip"
     })
     last = None
     for attempt in range(9):
