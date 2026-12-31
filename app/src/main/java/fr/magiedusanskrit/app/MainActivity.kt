@@ -14,6 +14,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.transformable
+import androidx.compose.foundation.gestures.rememberTransformableState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -143,7 +145,7 @@ class MainActivity:ComponentActivity(){
      1->{
        Heading(if(language=="fr")"Ton parcours" else "Your progress",if(language=="fr")"Chaque caractère compte." else "Every character counts.")
        InfoCard(if(language=="fr")"Caractères travaillés" else "Characters practised",practiced.toString())
-       InfoCard("Version","0.5.14 · nouvelle navigation")
+       InfoCard("Version","0.5.19 · galeries Darshan corrigées")
        Text(if(language=="fr")"La progression et les exercices seront enrichis dans les prochaines versions." else "Progress and exercises will be expanded in future versions.",color=Muted)
      }
      3->{
@@ -164,28 +166,38 @@ class MainActivity:ComponentActivity(){
        DarshanImage(R.drawable.durga_user,"Mā Durgā"),
        DarshanImage(R.drawable.durga_classic,"Mā Durgā"),
        DarshanImage(R.drawable.durga_ravi_varma,"Durgā — Raja Ravi Varma"),
-       DarshanImage(R.drawable.durga_mahishasura,"Durgā Mahishāsuramardinī"),
+       DarshanImage(R.drawable.durga_mahishasura,"Durgā terrassant le démon-buffle — LACMA"),
        DarshanImage(R.drawable.durga_idol,"Mā Durgā")
       )){fullscreenImage=it}
       DarshanGallerySection("Mā Ānandamayī", listOf(
        DarshanImage(R.drawable.anandamayi_young,"Mā Ānandamayī — jeune"),
        DarshanImage(R.drawable.anandamayi_sri,"Mā Ānandamayī"),
        DarshanImage(R.drawable.anandamayi_drawing,"Portrait dessiné de Mā Ānandamayī"),
-       DarshanImage(R.drawable.anandamayi_yogananda,"Mā Ānandamayī et Yogananda"),
-       DarshanImage(R.drawable.anandamayi_bholanath,"Mā Ānandamayī, Bholanath et Yogananda")
+       DarshanImage(R.drawable.anandamayi_yogananda,"Mā Ānandamayī avec Yogananda"),
+       DarshanImage(R.drawable.anandamayi_bholanath,"Mā Ānandamayī avec Bholanath et Yogananda")
       )){fullscreenImage=it}
       DarshanGallerySection("Paramahaṃsa Yogananda", listOf(
        DarshanImage(R.drawable.yogananda_portrait,"Paramahaṃsa Yogananda"),
-       DarshanImage(R.drawable.yogananda_standard,"Yogananda — portrait traditionnel"),
+       DarshanImage(R.drawable.yogananda_standard,"Yogananda en méditation"),
        DarshanImage(R.drawable.yogananda_with_book,"Yogananda avec l’Autobiographie d’un yogi"),
-       DarshanImage(R.drawable.yogananda_signature,"Yogananda"),
-       DarshanImage(R.drawable.yogananda_anandamayi,"Yogananda et Mā Ānandamayī")
+       DarshanImage(R.drawable.yogananda_signature,"Yogananda avec Luther Burbank"),
+       DarshanImage(R.drawable.yogananda_anandamayi,"Yogananda avec Ramana Maharshi")
       )){fullscreenImage=it}
       fullscreenImage?.let{(imageId,caption)->
+       var zoom by remember(imageId) { mutableFloatStateOf(1f) }
+       var pan by remember(imageId) { mutableStateOf(Offset.Zero) }
+       val zoomState = rememberTransformableState { zoomChange, panChange, _ ->
+        zoom = (zoom * zoomChange).coerceIn(1f, 4f)
+        pan = if (zoom == 1f) Offset.Zero else pan + panChange
+       }
        androidx.compose.ui.window.Dialog(onDismissRequest={fullscreenImage=null},properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false)){
-        Box(Modifier.fillMaxSize().background(Color.Black).clickable{fullscreenImage=null},contentAlignment=Alignment.Center){
-         Image(painterResource(imageId),contentDescription=caption,contentScale=ContentScale.Fit,modifier=Modifier.fillMaxSize().padding(12.dp))
-         Text("×",color=Color.White,fontSize=34.sp,modifier=Modifier.align(Alignment.TopEnd).padding(18.dp))
+        Box(Modifier.fillMaxSize().background(Color.Black),contentAlignment=Alignment.Center){
+         Image(painterResource(imageId),contentDescription=caption,contentScale=ContentScale.Fit,
+          modifier=Modifier.fillMaxSize().padding(12.dp)
+           .graphicsLayer(scaleX=zoom,scaleY=zoom,translationX=pan.x,translationY=pan.y)
+           .transformable(state=zoomState))
+         Text("×",color=Color.White,fontSize=34.sp,
+          modifier=Modifier.align(Alignment.TopEnd).padding(18.dp).clickable{fullscreenImage=null})
         }
        }
       }
