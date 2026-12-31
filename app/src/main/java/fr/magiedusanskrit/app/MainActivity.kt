@@ -178,10 +178,8 @@ class MainActivity:ComponentActivity(){
       )){fullscreenImage=it}
       DarshanGallerySection("Paramahaṃsa Yogananda", listOf(
        DarshanImage(R.drawable.yogananda_portrait,"Paramahaṃsa Yogananda"),
-       DarshanImage(R.drawable.yogananda_standard,"Yogananda en méditation"),
-       DarshanImage(R.drawable.yogananda_with_book,"Yogananda avec l’Autobiographie d’un yogi"),
-       DarshanImage(R.drawable.yogananda_signature,"Yogananda avec Luther Burbank"),
-       DarshanImage(R.drawable.yogananda_anandamayi,"Yogananda avec Ramana Maharshi")
+       DarshanImage(R.drawable.anandamayi_yogananda,"Yogananda avec Mā Ānandamayī"),
+       DarshanImage(R.drawable.anandamayi_bholanath,"Yogananda avec Bholanath et Mā Ānandamayī")
       )){fullscreenImage=it}
       fullscreenImage?.let{(imageId,caption)->
        var zoom by remember(imageId) { mutableFloatStateOf(1f) }
