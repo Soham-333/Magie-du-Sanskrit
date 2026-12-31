@@ -86,6 +86,7 @@ class MainActivity:ComponentActivity(){
  var language by remember{mutableStateOf("fr")}
  var tab by remember{mutableIntStateOf(0)}
  var selectedStotra by remember{mutableIntStateOf(-1)}
+ var selectedText by remember{mutableIntStateOf(-1)}
  val pagerState=rememberPagerState(initialPage=0,pageCount={5})
  val pagerScope=rememberCoroutineScope()
  LaunchedEffect(pagerState.currentPage){tab=pagerState.currentPage}
@@ -143,8 +144,53 @@ class MainActivity:ComponentActivity(){
 
      }
      1->{
-       Heading("Bhagavad Gītā & Upaniṣad",if(language=="fr")"La Bhagavad Gītā et une sélection d’Upaniṣad." else "The Bhagavad Gītā and a selection of Upaniṣads.")
-       // Page volontairement laissée vide : les versets seront ajoutés ultérieurement.
+      val textTitles=listOf("Bhagavad Gītā","Māṇḍūkya Upaniṣad","Kaṭha Upaniṣad","Yoga Sūtra de Patañjali")
+      val textDetails=if(language=="fr") listOf("18 chapitres · 700 versets","12 mantras","2 adhyāya · 6 vallī","4 pāda · environ 195 sūtra") else listOf("18 chapters · 700 verses","12 mantras","2 parts · 6 vallīs","4 pādas · about 195 sūtras")
+      if(selectedText<0){
+       Heading(if(language=="fr")"Textes sacrés" else "Sacred texts",if(language=="fr")"Textes sanskrits, translittération IAST et traduction." else "Sanskrit texts, IAST transliteration and translation.")
+       textTitles.forEachIndexed{index,name->
+        Card(Modifier.fillMaxWidth().padding(vertical=5.dp).clickable{selectedText=index},shape=RoundedCornerShape(14.dp),colors=CardDefaults.cardColors(containerColor=Panel)){
+         Row(Modifier.fillMaxWidth().padding(15.dp),verticalAlignment=Alignment.CenterVertically){
+          Text(when(index){0->"ॐ";1->"म";2->"क";else->"योग"},color=Gold,fontSize=24.sp,fontWeight=FontWeight.Medium,modifier=Modifier.padding(end=14.dp))
+          Column(Modifier.weight(1f)){Text(name,color=Ink,fontSize=16.sp,fontWeight=FontWeight.SemiBold);Text(textDetails[index],color=Muted,fontSize=12.sp)}
+          Icon(Icons.Default.ChevronRight,null,tint=Gold)
+         }
+        }
+       }
+      }else{
+       Row(verticalAlignment=Alignment.CenterVertically){
+        IconButton(onClick={selectedText=-1}){Icon(Icons.Default.ArrowBack,null,tint=Gold)}
+        Text(textTitles[selectedText],color=Gold,fontSize=19.sp,fontWeight=FontWeight.Bold)
+       }
+       Text(if(language=="fr")"Sanskrit · devanāgarī" else "Sanskrit · Devanāgarī",color=Muted,fontSize=12.sp)
+       when(selectedText){
+        0->{
+         Text("अथ प्रथमोऽध्यायः । अर्जुनविषादयोगः",color=Gold,fontSize=15.sp,modifier=Modifier.padding(top=10.dp))
+         Text("धृतराष्ट्र उवाच ।\\nधर्मक्षेत्रे कुरुक्षेत्रे समवेता युयुत्सवः ।\\nमामकाः पाण्डवाश्चैव किमकुर्वत सञ्जय ॥ १ ॥",color=Ink,fontSize=19.sp,lineHeight=31.sp,modifier=Modifier.padding(top=8.dp))
+         Text("dhṛtarāṣṭra uvāca |\\ndharmakṣetre kurukṣetre samavetā yuyutsavaḥ |\\nmāmakāḥ pāṇḍavāś caiva kim akurvata sañjaya || 1 ||",color=Gold,fontSize=15.sp,lineHeight=25.sp,modifier=Modifier.padding(top=8.dp))
+         Text(if(language=="fr")"Dhṛtarāṣṭra dit :\\nSur le champ du Dharma, à Kurukṣetra, rassemblés et désireux de combattre, qu’ont fait mes fils et les fils de Pāṇḍu, ô Sañjaya ?" else "Dhṛtarāṣṭra said: On the field of Dharma, at Kurukṣetra, gathered and eager for battle, what did my sons and the sons of Pāṇḍu do, O Sañjaya?",color=Ink,fontSize=15.sp,lineHeight=23.sp,modifier=Modifier.padding(top=10.dp))
+        }
+        1->{
+         Text("माण्डूक्योपनिषत् · मन्त्र १",color=Gold,fontSize=15.sp,modifier=Modifier.padding(top=10.dp))
+         Text("ॐ इत्येतदक्षरमिदं सर्वं तस्योपव्याख्यानं भूतं भवद् भविष्यदिति सर्वमोङ्कार एव । यच्चान्यत् त्रिकालातीतं तदप्योङ्कार एव ॥ १ ॥",color=Ink,fontSize=19.sp,lineHeight=31.sp,modifier=Modifier.padding(top=8.dp))
+         Text("oṃ ity etad akṣaram idaṃ sarvaṃ tasy opavyākhyānaṃ bhūtaṃ bhavad bhaviṣyad iti sarvam oṃkāra eva | yac cānyat trikālātītaṃ tad apy oṃkāra eva || 1 ||",color=Gold,fontSize=15.sp,lineHeight=25.sp,modifier=Modifier.padding(top=8.dp))
+         Text(if(language=="fr")"Om : cette syllabe est tout cet univers. Voici son explication : tout ce qui fut, tout ce qui est et tout ce qui sera est véritablement Om. Et ce qui dépasse les trois temps est également Om." else "Om: this syllable is all this. Its explanation follows: all that is past, present and future is truly Om. And that which transcends the three times is also Om.",color=Ink,fontSize=15.sp,lineHeight=23.sp,modifier=Modifier.padding(top=10.dp))
+        }
+        2->{
+         Text("कठोपनिषत् · प्रथमाध्यायः · प्रथमवल्ली · मन्त्र १",color=Gold,fontSize=15.sp,modifier=Modifier.padding(top=10.dp))
+         Text("ॐ उशन् ह वै वाजश्रवसः सर्ववेदसं ददौ ।\\nतस्य ह नचिकेता नाम पुत्र आस ॥ १ ॥",color=Ink,fontSize=19.sp,lineHeight=31.sp,modifier=Modifier.padding(top=8.dp))
+         Text("oṃ uśan ha vai vājaśravasaḥ sarvavedasaṃ dadau |\\ntasya ha naciketā nāma putra āsa || 1 ||",color=Gold,fontSize=15.sp,lineHeight=25.sp,modifier=Modifier.padding(top=8.dp))
+         Text(if(language=="fr")"Vājaśravas, désireux [d’obtenir le fruit du sacrifice], donna tout ce qu’il possédait. Il avait un fils nommé Naciketas." else "Vājaśravas, wishing [for the fruit of the sacrifice], gave away all that he possessed. He had a son named Naciketas.",color=Ink,fontSize=15.sp,lineHeight=23.sp,modifier=Modifier.padding(top=10.dp))
+        }
+        else->{
+         Text("पातञ्जलयोगसूत्रम् · समाधिपादः",color=Gold,fontSize=15.sp,modifier=Modifier.padding(top=10.dp))
+         Text("अथ योगानुशासनम् ॥ १.१ ॥\\nयोगश्चित्तवृत्तिनिरोधः ॥ १.२ ॥",color=Ink,fontSize=19.sp,lineHeight=31.sp,modifier=Modifier.padding(top=8.dp))
+         Text("atha yogānuśāsanam || 1.1 ||\\nyogaś citta-vṛtti-nirodhaḥ || 1.2 ||",color=Gold,fontSize=15.sp,lineHeight=25.sp,modifier=Modifier.padding(top=8.dp))
+         Text(if(language=="fr")"1.1 Voici maintenant l’enseignement du yoga.\\n1.2 Le yoga est la cessation des fluctuations de l’esprit." else "1.1 Now, the instruction of yoga.\\n1.2 Yoga is the cessation of the fluctuations of the mind.",color=Ink,fontSize=15.sp,lineHeight=23.sp,modifier=Modifier.padding(top=10.dp))
+        }
+       }
+       Text(if(language=="fr")"Échantillon de présentation — le corpus complet sera ajouté et relu par sections." else "Display sample — the complete corpus will be added and proofread in sections.",color=Muted,fontSize=11.sp,modifier=Modifier.padding(top=18.dp,bottom=12.dp))
+      }
      }
      3->{
       Heading(if(language=="fr")"Mantra" else "Mantra",if(language=="fr")"Espace dédié à la pratique des mantras." else "A dedicated space for mantra practice.")
