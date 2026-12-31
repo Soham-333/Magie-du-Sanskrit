@@ -141,7 +141,7 @@ def fetch_muller_katha() -> dict[tuple[int, int], str]:
     # Keep Max Muller's scholarly diacritics; removing combining marks silently
     # turns names into unaccented and misleading forms.
     text = unicodedata.normalize("NFC", text)
-    heading_pattern = re.compile(r"\b(first|second|third|fourth|fifth|sixth)\s+valli\b", re.I)
+    heading_pattern = re.compile(r"\b(first|second|third|fourth|fifth|sixth)\s+vall[iîī]\b", re.I)
     headings = list(heading_pattern.finditer(text))
     print(f"Max Müller source text length: {len(text)}; preview: {text[:500]}", flush=True)
     print(f"Max Müller Vallī headings: {[m.group(0) for m in headings]}", flush=True)
